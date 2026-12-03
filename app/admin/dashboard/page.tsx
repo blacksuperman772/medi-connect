@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, ScanLine, ShieldCheck, Users, XCircle, Flag } from "lucide-react";
-import Shell from "@/components/Shell";
-import { Badge, Button, Card } from "@/components/ui";
+import { CheckCircle2, ScanLine, XCircle } from "lucide-react";
+import Shell, { PageHead } from "@/components/Shell";
+import { Badge, Button, Card, SectionHead } from "@/components/ui";
 import { DOCTORS, NURSES, PHARMACIES } from "@/lib/demo-data";
 import { useApp } from "@/lib/store";
 import { checkLicense, ProviderType } from "@/lib/verification";
@@ -47,35 +47,37 @@ export default function AdminDashboard() {
   const verified = DOCTORS.length + NURSES.length + PHARMACIES.length;
 
   return (
-    <Shell role="admin" title="Admin dashboard">
-      <section className="rounded-2xl bg-gradient-to-br from-[#0A1628] to-[#1E3A5F] text-white p-6 mb-6">
-        <h2 className="text-lg font-bold">Platform overview</h2>
-        <p className="text-white/80 text-sm mt-1">
-          Verification is the moat — nothing goes live to patients unverified.
-        </p>
-      </section>
+    <Shell role="admin">
+      <PageHead
+        eyebrow="Platform"
+        title="Verification is the moat."
+        lead="Nothing reaches a patient unverified. Every provider is checked against their national registry before they go live."
+      />
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+      <div className="mb-12 grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-10">
         {[
-          { icon: Users, n: verified, label: "Verified providers" },
-          { icon: ShieldCheck, n: queue.filter((p) => p.status === "pending").length, label: "Pending review" },
-          { icon: CheckCircle2, n: consultations.length, label: "Consultations" },
-          { icon: Flag, n: orders.length, label: "Orders" },
+          { n: verified, label: "Verified providers" },
+          { n: queue.filter((p) => p.status === "pending").length, label: "Pending review" },
+          { n: consultations.length, label: "Consultations" },
+          { n: orders.length, label: "Orders" },
         ].map((s) => (
-          <Card key={s.label} className="p-4 text-center">
-            <s.icon className="mx-auto text-brand-teal mb-1" size={18} />
-            <p className="text-lg font-bold text-brand-navy">{s.n}</p>
-            <p className="text-xs text-text-muted">{s.label}</p>
-          </Card>
+          <div key={s.label} className="border-t border-hair pt-4">
+            <p className="text-[clamp(1.4rem,3.6vw,1.9rem)] font-extrabold leading-none tracking-tightest text-blue">
+              {s.n}
+            </p>
+            <p className="mt-2 text-[12px] uppercase tracking-[0.14em] text-ink-mute">
+              {s.label}
+            </p>
+          </div>
         ))}
       </div>
 
-      <h2 className="font-bold text-brand-navy mb-3">Verification queue</h2>
+      <SectionHead eyebrow="Awaiting review" title="Verification queue" />
       <div className="space-y-3">
         {queue.map((p) => (
-          <Card key={p.id} className="p-4">
-            <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
-              <p className="font-semibold text-brand-navy text-sm">{p.name}</p>
+          <Card key={p.id} className="p-5">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[14.5px] font-semibold text-ink">{p.name}</p>
               <Badge
                 tone={
                   p.status === "approved"
@@ -88,15 +90,15 @@ export default function AdminDashboard() {
                 {p.status}
               </Badge>
             </div>
-            <p className="text-xs text-text-muted capitalize mb-2">
+            <p className="mb-3 text-[12.5px] capitalize text-ink-mute">
               {p.type} · {country.licensing[p.type]} #{p.licenseNumber}
             </p>
             {p.checkResult && (
               <p
-                className={`text-xs mb-3 rounded-lg px-2.5 py-1.5 ${
+                className={`mb-4 border-l-2 pl-3 text-[12.5px] leading-[1.6] ${
                   p.checkResult.startsWith("Verified")
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-amber-50 text-amber-700"
+                    ? "border-green-dark text-green-dark"
+                    : "border-amber-600 text-amber-700"
                 }`}
               >
                 {p.checkResult}
@@ -104,25 +106,19 @@ export default function AdminDashboard() {
             )}
             {p.status === "pending" && (
               <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="secondary"
-                  onClick={() => runCheck(p.id)}
-                  className="!min-h-[38px] text-sm"
-                >
-                  <ScanLine size={15} /> Run registry check
+                <Button size="sm" variant="secondary" onClick={() => runCheck(p.id)}>
+                  <ScanLine size={14} strokeWidth={1.8} /> Run registry check
+                </Button>
+                <Button size="sm" variant="accent" onClick={() => decide(p.id, "approved")}>
+                  <CheckCircle2 size={14} strokeWidth={1.8} /> Approve
                 </Button>
                 <Button
-                  onClick={() => decide(p.id, "approved")}
-                  className="!min-h-[38px] text-sm"
-                >
-                  <CheckCircle2 size={15} /> Approve
-                </Button>
-                <Button
+                  size="sm"
                   variant="ghost"
                   onClick={() => decide(p.id, "rejected")}
-                  className="!min-h-[38px] text-sm !text-red-600"
+                  className="!text-red-700"
                 >
-                  <XCircle size={15} /> Reject
+                  <XCircle size={14} strokeWidth={1.8} /> Reject
                 </Button>
               </div>
             )}

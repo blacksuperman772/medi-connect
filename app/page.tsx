@@ -1,359 +1,507 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 import {
-  MessageCircleHeart,
-  Stethoscope,
-  Pill,
-  HeartPulse,
-  ShieldCheck,
   ArrowRight,
-  Clock,
-  Tag,
+  ArrowLeft,
+  Pill,
+  Stethoscope,
+  HeartPulse,
+  Activity,
+  MapPin,
   Check,
-  Star,
 } from "lucide-react";
 import MarketingLayout from "@/components/marketing/MarketingLayout";
+import Inset, { PANEL_PAD } from "@/components/marketing/Inset";
+import { Reveal, FadeInOut, Parallax } from "@/components/motion";
 import { useSiteT } from "@/lib/i18n/site";
 
-const ease = [0.16, 1, 0.3, 1] as const;
+/* ------------------------------------------------------------------ */
+/* shared type scale                                                    */
 
-function Reveal({
-  children,
-  delay = 0,
-  className = "",
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-}) {
-  const reduce = useReducedMotion();
+const EYEBROW =
+  "text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute";
+const H2 = "font-extrabold leading-[1.08] tracking-tightest text-ink";
+const H2_SIZE = { fontSize: "clamp(1.75rem, 3.4vw, 2.7rem)" } as const;
+const BODY = "text-[15px] leading-[1.78] text-ink-soft";
+
+/* ------------------------------------------------------------------ */
+/* 1. hero — inset photo panel, nav sits inside it                      */
+
+function Hero() {
+  const t = useSiteT();
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.6, delay, ease }}
-    >
-      {children}
-    </motion.div>
+    <Inset className="pt-3 sm:pt-4">
+      <div className="relative min-h-[620px] lg:min-h-[86vh]">
+        <Image
+          src="/images/hero-corridor.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        {/* grade: deep at the base so the copy block holds, open at the top
+            so the photograph is still a photograph */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-t from-ink/92 via-ink/45 to-ink/25"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-r from-ink/55 via-transparent to-transparent"
+        />
+
+        <div
+          className={`relative flex min-h-[620px] lg:min-h-[86vh] flex-col justify-end ${PANEL_PAD} pb-10 pt-32 sm:pb-14`}
+        >
+          <Reveal y={18}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-green">
+              {t("hero.brand")}
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.08} y={26}>
+            <h1
+              className="mt-5 max-w-[15ch] font-extrabold leading-[0.97] tracking-tightest text-white"
+              style={{ fontSize: "clamp(2.5rem, 6.4vw, 5.1rem)" }}
+            >
+              {t("hero.title")}
+            </h1>
+          </Reveal>
+
+          <Reveal delay={0.16} y={20}>
+            <div className="mt-10 flex flex-col gap-8 border-t border-white/15 pt-7 sm:flex-row sm:items-end sm:justify-between">
+              <p className="max-w-[46ch] text-[14px] leading-[1.75] text-white/60">
+                {t("hero.sub")}
+              </p>
+              <div className="flex shrink-0 items-center gap-6">
+                <Link
+                  href="/register"
+                  className="inline-flex h-12 items-center bg-green px-7 text-[14.5px] font-semibold text-ink transition-colors duration-500 ease-expo hover:bg-white"
+                >
+                  {t("hero.cta")}
+                </Link>
+                <Link
+                  href="/how-it-works"
+                  className="group inline-flex items-center gap-2 text-[14.5px] font-medium text-white/75 transition-colors hover:text-white"
+                >
+                  {t("hero.cta2")}
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform duration-500 ease-expo group-hover:translate-x-1"
+                  />
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </Inset>
   );
 }
 
-const TESTIMONIALS = [
-  { quote: "I described my headache and Dio told me exactly what to buy and where, cheaper than my usual pharmacy. It felt like texting a doctor friend.", name: "Amara Okafor", role: "Patient, Lagos" },
-  { quote: "Patients arrive with the case already summarised. I spend the visit treating, not interrogating. It respects my time.", name: "Dr. Emeka Eze", role: "Neurologist, Benin City" },
-  { quote: "The referrals land straight in my inventory. Real demand, real orders, verified patients. This is how pharmacy should work.", name: "GoodHealth Pharmacy", role: "Lekki, Lagos" },
+/* ------------------------------------------------------------------ */
+/* 2. introduction — copy left, tall portrait right, stats underneath   */
+
+const STATS = [
+  { figure: "70%", key: "stats.1" as const },
+  { figure: "1:2,600", key: "stats.2" as const },
+  { figure: "10%", key: "stats.3" as const },
 ];
 
-export default function HomePage() {
-  const reduce = useReducedMotion();
+function Introduction() {
   const t = useSiteT();
+  return (
+    <section id="dio" className="bg-white">
+      <div className="mx-auto max-w-[1180px] px-6 py-[clamp(5rem,13vh,9rem)]">
+        <div className="grid gap-12 lg:grid-cols-[1fr_0.82fr] lg:gap-20">
+          <div>
+            <Reveal>
+              <p className={EYEBROW}>{t("dio.eyebrow")}</p>
+            </Reveal>
+            <Reveal delay={0.06}>
+              <h2 className={`mt-5 max-w-[20ch] ${H2}`} style={H2_SIZE}>
+                {t("dio.title")}
+              </h2>
+            </Reveal>
+            <Reveal delay={0.12}>
+              <p className={`mt-7 max-w-[54ch] ${BODY}`}>{t("dio.body")}</p>
+            </Reveal>
+            <Reveal delay={0.18}>
+              <ul className="mt-7 space-y-3">
+                {(["dio.p1", "dio.p2", "dio.p3"] as const).map((k) => (
+                  <li key={k} className="flex items-start gap-3 text-[14.5px] leading-relaxed text-ink-soft">
+                    <Check size={15} className="mt-[5px] shrink-0 text-green-deep" />
+                    {t(k)}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
 
-  const STATS = [
-    { n: "75%", label: t("stats.1") },
-    { n: "1 : 2,600", label: t("stats.2") },
-    { n: "30%", label: t("stats.3") },
-  ];
-  const STEPS = [
-    { icon: MessageCircleHeart, title: t("step1.t"), text: t("step1.d") },
-    { icon: Stethoscope, title: t("step2.t"), text: t("step2.d") },
-    { icon: Clock, title: t("step3.t"), text: t("step3.d") },
-  ];
-  const TRUST = [
-    { icon: ShieldCheck, title: t("trust.1.t"), text: t("trust.1.d") },
-    { icon: Pill, title: t("trust.2.t"), text: t("trust.2.d") },
-    { icon: HeartPulse, title: t("trust.3.t"), text: t("trust.3.d") },
-  ];
+          <Parallax distance={26}>
+            <div className="relative aspect-[3/4] w-full">
+              <Image
+                src="/images/intro-clinician.webp"
+                alt="A verified MediConnect doctor"
+                fill
+                sizes="(max-width: 1024px) 100vw, 420px"
+                className="object-cover object-top"
+              />
+            </div>
+          </Parallax>
+        </div>
+
+        {/* the numbers, on a hairline like the reference */}
+        <div className="mt-16 grid gap-10 border-t border-hair pt-10 sm:grid-cols-3 lg:mt-20">
+          {STATS.map((s, i) => (
+            <Reveal key={s.figure} delay={i * 0.09}>
+              <p
+                className="font-extrabold leading-none tracking-tightest text-blue"
+                style={{ fontSize: "clamp(2rem, 3.6vw, 2.9rem)" }}
+              >
+                {s.figure}
+              </p>
+              <p className="mt-3 max-w-[26ch] text-[13.5px] leading-relaxed text-ink-mute">
+                {t(s.key)}
+              </p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. divisions — four thin circle icons on the canvas panel            */
+
+const UNITS = [
+  { icon: Activity, key: "feat.comp.t" as const },
+  { icon: Stethoscope, key: "feat.history.t" as const },
+  { icon: HeartPulse, key: "feat.nurse.t" as const },
+  { icon: Pill, key: "feat.pharm.t" as const },
+];
+
+function Divisions() {
+  const t = useSiteT();
+  return (
+    <section className="bg-canvas">
+      <div className="mx-auto max-w-[1180px] px-6 py-[clamp(5rem,13vh,9rem)]">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-20">
+          <div>
+            <Reveal>
+              <p className={EYEBROW}>Areas of activity</p>
+            </Reveal>
+            <Reveal delay={0.06}>
+              <h2 className={`mt-5 max-w-[12ch] ${H2}`} style={H2_SIZE}>
+                {t("feat.title")}
+              </h2>
+            </Reveal>
+          </div>
+          <Reveal delay={0.12} className="lg:pt-3">
+            <p className={`max-w-[46ch] ${BODY}`}>{t("trust.1.d")}</p>
+          </Reveal>
+        </div>
+
+        <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-12 lg:mt-24 lg:grid-cols-4">
+          {UNITS.map((u, i) => (
+            <Reveal key={u.key} delay={i * 0.08}>
+              <span className="flex h-[74px] w-[74px] items-center justify-center rounded-full border border-blue/35 text-blue">
+                <u.icon size={26} strokeWidth={1.2} />
+              </span>
+              <p className="mt-6 max-w-[14ch] text-[14.5px] font-bold leading-snug text-ink">
+                {t(u.key)}
+              </p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. quote band — full inset photo, founder line over it               */
+
+function QuoteBand() {
+  return (
+    <Inset>
+      <div className="relative min-h-[420px] lg:min-h-[500px]">
+        <Image
+          src="/images/quote-care.webp"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        <div aria-hidden className="absolute inset-0 bg-ink/55" />
+        <div
+          className={`relative flex min-h-[420px] items-center lg:min-h-[500px] ${PANEL_PAD} py-16`}
+        >
+          <FadeInOut lift={26}>
+            <div className="flex gap-5 sm:gap-8">
+              <span
+                aria-hidden
+                className="select-none font-extrabold leading-[0.7] text-white/30"
+                style={{ fontSize: "clamp(3rem, 6vw, 5rem)" }}
+              >
+                &ldquo;
+              </span>
+              <div>
+                <p
+                  className="max-w-[24ch] font-semibold italic leading-[1.3] tracking-tight text-white"
+                  style={{ fontSize: "clamp(1.4rem, 3.1vw, 2.4rem)" }}
+                >
+                  I was sick, and I had people I could call. Most people
+                  don&rsquo;t. So I built the contact list everyone should
+                  have.
+                </p>
+                <p className="mt-7 text-[13px] leading-relaxed text-white/55">
+                  Omoyinmi Iseoluwa
+                  <br />
+                  Founder, MediConnect
+                </p>
+              </div>
+            </div>
+          </FadeInOut>
+        </div>
+      </div>
+    </Inset>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. journey — numbered steps on hairlines                             */
+
+const STEPS = [
+  { n: "01", t: "step1.t" as const, d: "step1.d" as const, img: "/images/unit-telehealth.webp" },
+  { n: "02", t: "step2.t" as const, d: "step2.d" as const, img: "/images/unit-consult.webp" },
+  { n: "03", t: "step3.t" as const, d: "step3.d" as const, img: "/images/unit-pharmacy.webp" },
+];
+
+function Journey() {
+  const t = useSiteT();
+  return (
+    <section className="bg-white">
+      <div className="mx-auto max-w-[1180px] px-6 py-[clamp(5rem,13vh,9rem)]">
+        <Reveal>
+          <p className={EYEBROW}>The journey</p>
+        </Reveal>
+        <Reveal delay={0.06}>
+          <h2 className={`mt-5 max-w-[16ch] ${H2}`} style={H2_SIZE}>
+            {t("steps.title")}
+          </h2>
+        </Reveal>
+
+        <div className="mt-16 grid gap-10 lg:mt-20 lg:grid-cols-3 lg:gap-8">
+          {STEPS.map((s, i) => (
+            <Reveal key={s.n} delay={i * 0.1}>
+              <div className="group">
+                <div className="relative aspect-[4/3] w-full overflow-hidden">
+                  <Image
+                    src={s.img}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 360px"
+                    className="object-cover object-center transition-transform duration-[1200ms] ease-expo group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="mt-6 flex items-baseline gap-4 border-t border-hair pt-5">
+                  <span className="text-[12px] font-bold tracking-[0.1em] text-blue">
+                    {s.n}
+                  </span>
+                  <h3 className="text-[17px] font-bold leading-snug text-ink">
+                    {t(s.t)}
+                  </h3>
+                </div>
+                <p className="mt-3 max-w-[38ch] text-[14.5px] leading-[1.75] text-ink-soft">
+                  {t(s.d)}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. reviews — square portrait, quote, arrows                          */
+
+const REVIEWS = [
+  {
+    quote:
+      "Patients reach me with the history already written up. I open the call knowing what I am looking at, which means I spend the consultation treating rather than interviewing.",
+    name: "Dr. Adaeze Nwosu",
+    role: "General practitioner, Lagos",
+    img: "/images/review-doctor.webp",
+  },
+  {
+    quote:
+      "Orders arrive with a verified prescription attached, so we are never guessing. Our counter now serves people three states away who could not have reached us before.",
+    name: "Tunde Balogun",
+    role: "Superintendent pharmacist, Ibadan",
+    img: "/images/review-pharmacist.webp",
+  },
+  {
+    quote:
+      "I take the everyday questions that never needed a doctor in the first place, on the hours I choose. The mothers I follow up with actually finish their treatment now.",
+    name: "Grace Mwangi",
+    role: "Registered nurse, Nairobi",
+    img: "/images/review-nurse.webp",
+  },
+];
+
+function Reviews() {
+  const t = useSiteT();
+  const [i, setI] = useState(0);
+  const r = REVIEWS[i];
+  const go = (d: number) => setI((p) => (p + d + REVIEWS.length) % REVIEWS.length);
 
   return (
-    <MarketingLayout>
-      {/* Hero: asymmetric split */}
-      <section className="relative overflow-hidden bg-white">
-        <div className="pointer-events-none absolute -top-32 -right-24 h-[38rem] w-[38rem] rounded-full bg-brand-teal/10 blur-3xl" />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-16 md:pt-24 md:pb-20 grid md:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-center">
-          <div>
-            <motion.p
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease }}
-              className="inline-flex items-center gap-2 rounded-full bg-surface-light text-brand-teal2 px-3 py-1 text-xs font-semibold"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal" />
-              {t("hero.eyebrow")}
-            </motion.p>
-            <motion.h1
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.05, ease }}
-              className="font-display font-extrabold text-brand-navy tracking-tight leading-[1.02] text-[2.6rem] sm:text-5xl lg:text-6xl mt-5"
-            >
-              {t("hero.title")}
-            </motion.h1>
-            <motion.p
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12, ease }}
-              className="mt-5 text-lg text-text-secondary leading-relaxed max-w-md"
-            >
-              {t("hero.sub")}
-            </motion.p>
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.19, ease }}
-              className="mt-8 flex flex-wrap gap-3"
-            >
-              <Link href="/register" className="inline-flex items-center gap-2 bg-brand-teal text-white font-semibold rounded-xl px-6 py-3.5 hover:bg-brand-teal2 active:translate-y-px transition-all">
-                {t("hero.cta")} <ArrowRight size={18} />
-              </Link>
-              <Link href="/how-it-works" className="inline-flex items-center gap-2 border border-surface-border text-brand-navy font-semibold rounded-xl px-6 py-3.5 hover:border-brand-teal hover:bg-surface-light transition-colors">
-                {t("hero.cta2")}
-              </Link>
-            </motion.div>
-          </div>
+    <section className="bg-canvas">
+      <div className="mx-auto max-w-[1180px] px-6 py-[clamp(5rem,13vh,9rem)]">
+        <Reveal>
+          <h2 className={`max-w-[14ch] ${H2}`} style={H2_SIZE}>
+            {t("testi.title")}
+          </h2>
+        </Reveal>
 
-          <motion.div
-            initial={reduce ? false : { opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.1, ease }}
-            className="relative"
-          >
-            <div className="relative rounded-[2rem] overflow-hidden shadow-xl aspect-[3/4] max-w-md mx-auto md:mx-0 md:ml-auto">
+        <Reveal delay={0.1}>
+          <div className="mt-12 grid items-stretch gap-0 bg-white sm:grid-cols-[240px_1fr] lg:mt-16 lg:grid-cols-[300px_1fr]">
+            <div className="relative aspect-square w-full">
               <Image
-                src="/images/hero-patient.webp"
-                alt="A woman checking her health on the MediConnect app at home"
+                key={r.img}
+                src={r.img}
+                alt={r.name}
                 fill
-                priority
-                sizes="(max-width: 768px) 90vw, 40vw"
-                className="object-cover"
+                sizes="300px"
+                className="object-cover object-top"
               />
             </div>
-            <div className="absolute -bottom-5 -left-2 sm:left-4 md:-left-8 bg-white rounded-2xl shadow-lg border border-surface-border p-3.5 w-60">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#0D9488] to-[#06B6D4] flex items-center justify-center">
-                  <MessageCircleHeart className="text-white" size={15} />
-                </span>
-                <span className="text-xs font-bold text-brand-navy">Dio</span>
-                <span className="ml-auto text-[10px] text-brand-teal font-semibold flex items-center gap-1">
-                  <ShieldCheck size={11} /> {t("hero.verified")}
-                </span>
-              </div>
-              <p className="text-xs text-text-secondary leading-snug">{t("hero.card")}</p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* The problem: stat band */}
-      <section className="bg-brand-navy text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-          <Reveal>
-            <h2 className="font-display font-bold text-2xl md:text-3xl max-w-xl leading-tight">
-              {t("stats.title")}
-            </h2>
-          </Reveal>
-          <div className="mt-10 grid sm:grid-cols-3 gap-8 sm:gap-6">
-            {STATS.map((s, i) => (
-              <Reveal key={i} delay={i * 0.08}>
-                <div className="border-t border-white/15 pt-5">
-                  <p className="font-display font-extrabold text-4xl md:text-5xl text-brand-cyan">{s.n}</p>
-                  <p className="mt-2 text-sm text-white/70 leading-relaxed max-w-[26ch]">{s.label}</p>
+            <div className="flex flex-col justify-center p-8 sm:p-10 lg:p-14">
+              <p className="max-w-[56ch] text-[15px] leading-[1.85] text-ink-soft">
+                {r.quote}
+              </p>
+              <div className="mt-8 flex items-end justify-between gap-6">
+                <div>
+                  <p className="text-[14.5px] font-bold text-ink">{r.name}</p>
+                  <p className="mt-1 text-[13px] text-ink-mute">{r.role}</p>
                 </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Dio: image + text */}
-      <section id="dio" className="bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
-          <Reveal>
-            <div className="relative rounded-[2rem] overflow-hidden shadow-lg aspect-[16/10]">
-              <Image
-                src="/images/doctor-consult.webp"
-                alt="A doctor consulting a patient over video on MediConnect"
-                fill
-                sizes="(max-width: 768px) 90vw, 45vw"
-                className="object-cover"
-              />
-            </div>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="text-sm font-semibold text-brand-teal mb-3">{t("dio.eyebrow")}</p>
-            <h2 className="font-display font-bold text-brand-navy text-3xl md:text-4xl leading-tight">
-              {t("dio.title")}
-            </h2>
-            <p className="mt-4 text-text-secondary leading-relaxed">{t("dio.body")}</p>
-            <ul className="mt-6 space-y-3">
-              {[t("dio.p1"), t("dio.p2"), t("dio.p3")].map((p) => (
-                <li key={p} className="flex items-start gap-3">
-                  <span className="mt-0.5 w-5 h-5 rounded-full bg-surface-light flex items-center justify-center shrink-0">
-                    <Check size={13} className="text-brand-teal" />
-                  </span>
-                  <span className="text-sm text-text-secondary">{p}</span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* How it works: numbered steps */}
-      <section className="bg-surface-light">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
-          <Reveal>
-            <h2 className="font-display font-bold text-brand-navy text-3xl md:text-4xl text-center max-w-xl mx-auto leading-tight">
-              {t("steps.title")}
-            </h2>
-          </Reveal>
-          <div className="mt-14 grid md:grid-cols-3 gap-8 md:gap-6">
-            {STEPS.map((s, i) => (
-              <Reveal key={i} delay={i * 0.1}>
-                <div className="relative">
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="w-11 h-11 rounded-xl bg-brand-teal text-white flex items-center justify-center">
-                      <s.icon size={22} />
-                    </span>
-                    <span className="font-display font-extrabold text-3xl text-surface-border">
-                      0{i + 1}
-                    </span>
-                  </div>
-                  <h3 className="font-semibold text-brand-navy text-lg mb-1.5">{s.title}</h3>
-                  <p className="text-sm text-text-secondary leading-relaxed max-w-xs">{s.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Patient features: bento with image cells */}
-      <section id="patients" className="bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
-          <Reveal>
-            <h2 className="font-display font-bold text-brand-navy text-3xl md:text-4xl leading-tight max-w-lg">
-              {t("feat.title")}
-            </h2>
-          </Reveal>
-          <div className="mt-10 grid md:grid-cols-3 gap-4 auto-rows-[minmax(180px,auto)]">
-            <Reveal className="md:col-span-2 md:row-span-2">
-              <div className="relative h-full min-h-[320px] rounded-2xl overflow-hidden">
-                <Image src="/images/pharmacy-delivery.webp" alt="Medication delivered to a patient's door" fill sizes="(max-width:768px) 90vw, 60vw" className="object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/85 via-brand-navy/20 to-transparent" />
-                <div className="absolute bottom-0 p-6 text-white">
-                  <h3 className="font-display font-bold text-2xl">{t("feat.pharm.t")}</h3>
-                  <p className="text-sm text-white/85 mt-1 max-w-sm">{t("feat.pharm.d")}</p>
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    onClick={() => go(-1)}
+                    aria-label="Previous review"
+                    className="grid h-10 w-10 place-items-center border border-hair text-ink-mute transition-colors duration-300 hover:border-blue hover:text-blue"
+                  >
+                    <ArrowLeft size={16} />
+                  </button>
+                  <button
+                    onClick={() => go(1)}
+                    aria-label="Next review"
+                    className="grid h-10 w-10 place-items-center border border-hair text-ink-mute transition-colors duration-300 hover:border-blue hover:text-blue"
+                  >
+                    <ArrowRight size={16} />
+                  </button>
                 </div>
               </div>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <div className="h-full rounded-2xl bg-surface-light p-6">
-                <div className="w-11 h-11 rounded-xl bg-white flex items-center justify-center mb-3"><MessageCircleHeart className="text-brand-teal" size={22} /></div>
-                <h3 className="font-semibold text-brand-navy">{t("feat.comp.t")}</h3>
-                <p className="text-sm text-text-secondary mt-1 leading-relaxed">{t("feat.comp.d")}</p>
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="h-full rounded-2xl bg-brand-teal text-white p-6">
-                <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center mb-3"><Tag className="text-white" size={22} /></div>
-                <h3 className="font-semibold">{t("feat.cheap.t")}</h3>
-                <p className="text-sm text-white/85 mt-1 leading-relaxed">{t("feat.cheap.d")}</p>
-              </div>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <div className="h-full rounded-2xl border border-surface-border p-6">
-                <div className="w-11 h-11 rounded-xl bg-surface-light flex items-center justify-center mb-3"><HeartPulse className="text-brand-teal" size={22} /></div>
-                <h3 className="font-semibold text-brand-navy">{t("feat.nurse.t")}</h3>
-                <p className="text-sm text-text-secondary mt-1 leading-relaxed">{t("feat.nurse.d")}</p>
-              </div>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <div className="h-full rounded-2xl border border-surface-border p-6">
-                <div className="w-11 h-11 rounded-xl bg-surface-light flex items-center justify-center mb-3"><Clock className="text-brand-teal" size={22} /></div>
-                <h3 className="font-semibold text-brand-navy">{t("feat.history.t")}</h3>
-                <p className="text-sm text-text-secondary mt-1 leading-relaxed">{t("feat.history.d")}</p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* Trust: image + text */}
-      <section className="bg-surface-light">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
-          <Reveal className="md:order-2">
-            <div className="relative rounded-[2rem] overflow-hidden shadow-lg aspect-[4/5] max-w-sm mx-auto">
-              <Image src="/images/nurse-portrait.webp" alt="A verified nurse on MediConnect" fill sizes="(max-width:768px) 80vw, 40vw" className="object-cover" />
             </div>
-          </Reveal>
-          <Reveal delay={0.1} className="md:order-1">
-            <h2 className="font-display font-bold text-brand-navy text-3xl md:text-4xl leading-tight">
-              {t("trust.title")}
-            </h2>
-            <div className="mt-8 space-y-6">
-              {TRUST.map((tr) => (
-                <div key={tr.title} className="flex gap-4">
-                  <span className="w-11 h-11 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-sm"><tr.icon className="text-brand-teal" size={21} /></span>
-                  <div>
-                    <h3 className="font-semibold text-brand-navy">{tr.title}</h3>
-                    <p className="text-sm text-text-secondary leading-relaxed mt-0.5">{tr.text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
-          <Reveal>
-            <h2 className="font-display font-bold text-brand-navy text-3xl md:text-4xl leading-tight mb-12">
-              {t("testi.title")}
-            </h2>
-          </Reveal>
-          <div className="grid md:grid-cols-3 gap-4">
-            {TESTIMONIALS.map((tm, i) => (
-              <Reveal key={tm.name} delay={i * 0.08}>
-                <figure className="h-full bg-surface-light rounded-2xl p-6 flex flex-col">
-                  <div className="flex gap-0.5 mb-4 text-amber-500">
-                    {Array.from({ length: 5 }).map((_, k) => <Star key={k} size={14} fill="currentColor" />)}
-                  </div>
-                  <blockquote className="text-sm text-text-primary leading-relaxed flex-1">
-                    &ldquo;{tm.quote}&rdquo;
-                  </blockquote>
-                  <figcaption className="mt-5">
-                    <p className="font-semibold text-brand-navy text-sm">{tm.name}</p>
-                    <p className="text-xs text-text-muted">{tm.role}</p>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
           </div>
-        </div>
-      </section>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
 
-      {/* Final CTA */}
-      <section className="relative overflow-hidden bg-brand-navy">
-        <div className="pointer-events-none absolute -bottom-40 left-1/2 -translate-x-1/2 h-[30rem] w-[60rem] rounded-full bg-brand-teal/20 blur-3xl" />
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-24 text-center text-white">
-          <Reveal>
-            <h2 className="font-display font-extrabold text-3xl md:text-5xl leading-tight">
+/* ------------------------------------------------------------------ */
+/* 7. closing band — navy, coverage columns                             */
+
+const COVERAGE = [
+  { city: "Lagos", lines: ["Nigeria", "Live — NGN, 112 emergency"] },
+  { city: "Abuja", lines: ["Nigeria", "Live — NGN, 112 emergency"] },
+  { city: "Nairobi", lines: ["Kenya", "In onboarding — KES"] },
+  { city: "Accra", lines: ["Ghana", "In onboarding — GHS"] },
+];
+
+function Closing() {
+  const t = useSiteT();
+  return (
+    <Inset className="pb-3 sm:pb-4">
+      <div className={`bg-ink ${PANEL_PAD} py-[clamp(4rem,10vh,7rem)]`}>
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
+          <FadeInOut lift={22}>
+            <h2
+              className="max-w-[17ch] font-extrabold leading-[1.1] tracking-tightest text-white"
+              style={{ fontSize: "clamp(1.7rem, 3.4vw, 2.6rem)" }}
+            >
               {t("final.title")}
             </h2>
-            <p className="mt-4 text-white/80 max-w-md mx-auto">{t("final.body")}</p>
-            <Link href="/register" className="mt-8 inline-flex items-center gap-2 bg-white text-brand-navy font-semibold rounded-xl px-8 py-4 hover:bg-surface-light active:translate-y-px transition-all">
-              {t("final.cta")} <ArrowRight size={18} />
+            <p className="mt-5 max-w-[42ch] text-[14.5px] leading-[1.75] text-white/55">
+              {t("final.body")}
+            </p>
+            <Link
+              href="/register"
+              className="mt-9 inline-flex h-12 items-center border border-white/35 px-7 text-[14.5px] font-semibold text-white transition-colors duration-500 ease-expo hover:bg-green hover:border-green hover:text-ink"
+            >
+              {t("final.cta")}
             </Link>
-          </Reveal>
+          </FadeInOut>
+
+          <div className="shrink-0 lg:w-[300px]">
+            <div className="relative aspect-[4/3] w-full">
+              <Image
+                src="/images/patient-phone.webp"
+                alt=""
+                fill
+                sizes="300px"
+                className="object-cover object-center opacity-85"
+              />
+            </div>
+          </div>
         </div>
-      </section>
+
+        <div className="mt-16 border-t border-white/12 pt-10 lg:mt-20">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[120px_repeat(4,1fr)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
+              Coverage
+            </p>
+            {COVERAGE.map((c) => (
+              <div key={c.city} className="flex gap-2.5">
+                <MapPin size={14} className="mt-[3px] shrink-0 text-green" />
+                <div>
+                  <p className="text-[13.5px] font-bold text-white">{c.city}</p>
+                  {c.lines.map((l) => (
+                    <p key={l} className="mt-1 text-[12.5px] leading-relaxed text-white/45">
+                      {l}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Inset>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+export default function HomePage() {
+  return (
+    <MarketingLayout overlay>
+      <Hero />
+      <Introduction />
+      <Divisions />
+      <QuoteBand />
+      <Journey />
+      <Reviews />
+      <Closing />
     </MarketingLayout>
   );
 }

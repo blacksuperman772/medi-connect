@@ -62,6 +62,35 @@ export interface Medication {
   stockQuantity: number;
 }
 
+export type Sex = "female" | "male" | "other" | "undisclosed";
+
+/** Collected during patient onboarding; drives Dio's context and the dashboard. */
+export interface PatientProfile {
+  dateOfBirth: string; // yyyy-mm-dd
+  sex: Sex;
+  city: string;
+  phone: string;
+  conditions: string[];
+  allergies: string[];
+  medications: string;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  completedAt: string;
+}
+
+/** A provider's licence submission, pending registry verification. */
+export interface ProviderApplication {
+  type: "doctor" | "nurse" | "pharmacy";
+  fullName: string;
+  licenseNumber: string;
+  registryBody: string;
+  city: string;
+  specialty?: string;
+  status: "submitted" | "verified" | "review";
+  checkMessage?: string;
+  submittedAt: string;
+}
+
 export type TriageLevel = "green" | "yellow" | "red";
 export type Bucket = "A" | "B" | "C" | "D";
 
@@ -116,6 +145,10 @@ export interface Order {
   pharmacyId: string;
   status: OrderStatus;
   items: OrderItem[];
+  /** Delivery charged at checkout. Optional only so orders persisted
+      before this field existed still load. */
+  deliveryFee?: number;
+  /** What the patient actually paid: items + delivery. */
   total: number;
   deliveryAddress: string;
   paystackReference: string;

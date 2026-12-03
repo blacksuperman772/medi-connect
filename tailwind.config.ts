@@ -1,5 +1,10 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * MediConnect brand tokens, from the brand asset sheet.
+ * Legacy names (brand.teal, brand.navy, surface.*) are retained as aliases
+ * mapped onto the new palette so every existing page re-skins without edits.
+ */
 const config: Config = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
@@ -8,28 +13,41 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Bricolage Grotesque"', "Inter", "system-ui", "sans-serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
+        display: ["Manrope", "system-ui", "sans-serif"],
+        sans: ["Manrope", "system-ui", "sans-serif"],
       },
       colors: {
+        // new, explicit brand scale
+        ink: { DEFAULT: "#0A2540", soft: "#334E68", mute: "#6B7F94" },
+        blue: { DEFAULT: "#0D6EFD", deep: "#0B5ED7" },
+        green: { DEFAULT: "#00C896", deep: "#00A97C", dark: "#00875F" },
+        mint: "#E6FBF3",
+        canvas: "#F5F9FF",
+        hair: "#E3EBF5",
+
+        // legacy aliases, remapped to the new brand
         brand: {
-          teal: "#0D9488",
-          teal2: "#0F766E",
-          cyan: "#06B6D4",
-          green: "#059669",
-          navy: "#0A1628",
-          warm: "#F8FFFE",
+          teal: "#00C896",
+          teal2: "#00A97C",
+          cyan: "#0D6EFD",
+          green: "#00A97C",
+          navy: "#0A2540",
+          warm: "#F5F9FF",
         },
         text: {
-          primary: "#0A1628",
-          secondary: "#475569",
-          muted: "#94A3B8",
+          primary: "#0A2540",
+          secondary: "#50657C",
+          muted: "#8296AC",
         },
         surface: {
           card: "#FFFFFF",
-          light: "#F0FDFA",
-          border: "#E2E8F0",
+          light: "#E6FBF3",
+          border: "#E3EBF5",
         },
+      },
+      letterSpacing: { tightest: "-0.045em" },
+      transitionTimingFunction: {
+        expo: "cubic-bezier(0.16, 1, 0.3, 1)",
       },
       keyframes: {
         "pulse-soft": {

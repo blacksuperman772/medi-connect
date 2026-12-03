@@ -1,5 +1,6 @@
+"use client";
+
 import Link from "next/link";
-import Image from "next/image";
 import {
   MessageCircleHeart,
   Stethoscope,
@@ -10,6 +11,11 @@ import {
   ArrowRight,
 } from "lucide-react";
 import MarketingLayout from "@/components/marketing/MarketingLayout";
+import PageHero from "@/components/marketing/PageHero";
+import Image from "next/image";
+import { DotField } from "@/components/brand/Visuals";
+import { Photo } from "@/components/marketing/Photo";
+import { Reveal, FadeInOut, StackCards, Parallax } from "@/components/motion";
 
 const JOURNEY = [
   { icon: MessageCircleHeart, title: "Talk to Dio", text: "Open Dio and describe how you feel. It asks focused questions, watches for warning signs, and finds the safest path, never guessing when it is unsure." },
@@ -23,56 +29,109 @@ const JOURNEY = [
 export default function HowItWorksPage() {
   return (
     <MarketingLayout>
-      {/* Hero */}
-      <section className="bg-surface-light">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-20 grid md:grid-cols-2 gap-10 items-center">
-          <div>
-            <h1 className="font-display font-extrabold text-brand-navy text-4xl md:text-5xl leading-[1.05]">
-              From symptom to recovery.
-            </h1>
-            <p className="mt-5 text-text-secondary text-lg leading-relaxed max-w-md">
-              MediConnect is every service a hospital provides, triage, doctors,
-              pharmacy and follow-up, delivered through your phone with Dio
-              guiding every step.
-            </p>
-            <Link href="/register" className="mt-7 inline-flex items-center gap-2 bg-brand-teal text-white font-semibold rounded-xl px-6 py-3.5 hover:bg-brand-teal2 active:translate-y-px transition-all">
-              Get started free <ArrowRight size={18} />
-            </Link>
-          </div>
-          <div className="relative rounded-[2rem] overflow-hidden shadow-lg aspect-[4/3]">
-            <Image src="/images/hero-patient.webp" alt="A patient using MediConnect" fill sizes="(max-width:768px) 90vw, 45vw" className="object-cover" />
+      <PageHero
+        eyebrow="How it works"
+        title="From symptom to recovery."
+        sub="Every service a hospital provides, triage, doctors, pharmacy and follow-up, delivered through your phone with Dio guiding every step."
+        image="/images/clinic-interior.webp"
+      >
+        <Link
+          href="/register"
+          className="inline-flex h-12 items-center bg-green px-7 text-[15px] font-semibold text-ink transition-colors duration-500 ease-expo hover:bg-white"
+        >
+          Get started free
+        </Link>
+      </PageHero>
+
+      {/* the six steps, stacking as you scroll */}
+      <section className="relative bg-canvas">
+        <DotField opacity={0.07} />
+        <div className="relative mx-auto max-w-[980px] px-6 py-[clamp(4.5rem,11vh,8rem)]">
+          <Reveal>
+            <h2
+              className="max-w-[18ch] font-extrabold tracking-tightest text-ink"
+              style={{ fontSize: "clamp(1.9rem, 4.2vw, 3rem)" }}
+            >
+              Six steps, one continuous line of care.
+            </h2>
+          </Reveal>
+
+          <div className="mt-14">
+            <StackCards
+              items={JOURNEY.map((j, i) => (
+                <article
+                  key={j.title}
+                  className="rounded-[26px] border border-hair bg-white p-8 shadow-[0_30px_80px_-55px_rgba(10,37,64,0.5)] sm:p-11"
+                >
+                  <div className="flex items-start gap-5">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-mint text-green-dark">
+                      <j.icon size={21} strokeWidth={1.8} />
+                    </span>
+                    <div>
+                      <span className="text-[12.5px] font-bold tracking-[0.18em] text-green-deep">
+                        0{i + 1}
+                      </span>
+                      <h3
+                        className="mt-2 font-extrabold leading-tight tracking-tightest text-ink"
+                        style={{ fontSize: "clamp(1.35rem, 2.3vw, 1.9rem)" }}
+                      >
+                        {j.title}
+                      </h3>
+                      <p className="mt-3 max-w-[52ch] text-[16px] leading-relaxed text-ink-soft">
+                        {j.text}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            />
           </div>
         </div>
       </section>
 
-      {/* Journey */}
+      {/* quiet visual break */}
       <section className="bg-white">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 md:py-20">
-          <div className="relative pl-9 sm:pl-10">
-            <div className="absolute left-[18px] sm:left-[19px] top-3 bottom-3 w-0.5 bg-surface-border" />
-            <div className="space-y-9">
-              {JOURNEY.map((j, i) => (
-                <div key={j.title} className="relative">
-                  <span className="absolute -left-9 sm:-left-10 top-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-teal text-white flex items-center justify-center ring-4 ring-white">
-                    <j.icon size={16} />
-                  </span>
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-display font-extrabold text-lg text-surface-border">0{i + 1}</span>
-                    <h3 className="font-semibold text-brand-navy text-lg">{j.title}</h3>
-                  </div>
-                  <p className="text-sm text-text-secondary leading-relaxed mt-1.5">{j.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-6 py-[clamp(4rem,10vh,7rem)] lg:grid-cols-2 lg:gap-20">
+          <Parallax distance={22}>
+            <Photo src="/images/unit-telehealth.webp" ratio="4/3" position="top" />
+          </Parallax>
+          <FadeInOut>
+            <h2
+              className="max-w-[16ch] font-extrabold tracking-tightest text-ink"
+              style={{ fontSize: "clamp(1.7rem, 3.4vw, 2.6rem)" }}
+            >
+              Nothing starts over the next time you need care.
+            </h2>
+            <p className="mt-5 max-w-[46ch] text-[16px] leading-relaxed text-ink-soft">
+              Dio keeps your history, so the second visit begins where the first
+              one ended. Your doctor sees the whole picture, not a blank page.
+            </p>
+          </FadeInOut>
+        </div>
+      </section>
 
-          <div className="mt-14 bg-brand-navy text-white rounded-2xl p-8 text-center">
-            <h2 className="font-display font-bold text-xl md:text-2xl mb-2">Ready to meet Dio?</h2>
-            <p className="text-white/80 mb-6">It takes under a minute to start.</p>
-            <Link href="/register" className="inline-flex items-center gap-2 bg-brand-teal text-white font-semibold rounded-xl px-6 py-3.5 hover:bg-brand-teal2">
-              Get started free <ArrowRight size={18} />
+      {/* close */}
+      <section className="relative isolate overflow-hidden">
+        <Image src="/images/quote-care.webp" alt="" fill sizes="100vw" className="-z-10 object-cover object-center" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-ink/68" />
+        <div className="mx-auto max-w-[1180px] px-6 py-[clamp(4.5rem,12vh,8rem)] text-center">
+          <FadeInOut lift={28}>
+            <h2
+              className="mx-auto max-w-[16ch] font-extrabold leading-tight tracking-tightest text-white"
+              style={{ fontSize: "clamp(1.9rem, 4.4vw, 3.2rem)" }}
+            >
+              Ready to meet Dio?
+            </h2>
+            <p className="mx-auto mt-5 max-w-[36ch] text-[16px] text-white/70">
+              It takes under a minute to start.
+            </p>
+            <Link
+              href="/register"
+              className="mt-9 inline-flex items-center gap-2 bg-white px-8 py-3.5 text-[15px] font-semibold text-ink transition-colors duration-500 ease-expo hover:bg-green"
+            >
+              Get started free <ArrowRight size={17} />
             </Link>
-          </div>
+          </FadeInOut>
         </div>
       </section>
     </MarketingLayout>

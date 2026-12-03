@@ -3,16 +3,14 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import {
-  CalendarClock,
   CheckCircle2,
   FileText,
   Plus,
   Video,
-  Wallet,
   X,
 } from "lucide-react";
-import Shell from "@/components/Shell";
-import { Badge, Button, Card, EmptyState, Input } from "@/components/ui";
+import Shell, { PageHead } from "@/components/Shell";
+import { Badge, Button, Card, EYEBROW, EmptyState, Input, SectionHead } from "@/components/ui";
 import { useApp } from "@/lib/store";
 import { naira, PrescriptionItem } from "@/lib/types";
 
@@ -46,56 +44,57 @@ function PrescriptionBuilder({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <Card className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-b-none sm:rounded-2xl">
-        <div className="flex items-center justify-between p-4 border-b border-surface-border sticky top-0 bg-white">
-          <h2 className="font-bold text-brand-navy flex items-center gap-2">
-            <FileText size={18} className="text-brand-teal" /> Write prescription
+      <Card className="max-h-[90vh] w-full overflow-y-auto sm:max-w-lg">
+        <div className="sticky top-0 flex items-center justify-between border-b border-hair bg-white px-5 py-4">
+          <h2 className="flex items-center gap-2 text-[15px] font-bold tracking-tightest text-ink">
+            <FileText size={16} strokeWidth={1.5} className="text-blue" /> Write prescription
           </h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-surface-light">
+          <button onClick={onClose} aria-label="Close" className="p-1.5 text-ink-mute hover:text-ink">
             <X size={18} />
           </button>
         </div>
 
         {done ? (
-          <div className="p-8 text-center">
-            <CheckCircle2 className="text-brand-green mx-auto mb-3" size={44} />
-            <p className="font-bold text-brand-navy mb-1">Prescription issued</p>
-            <p className="text-sm text-text-secondary mb-5">
+          <div className="px-6 py-12 text-center">
+            <CheckCircle2 className="mx-auto mb-4 text-green-dark" strokeWidth={1.3} size={34} />
+            <p className="text-[15px] font-bold tracking-tightest text-ink">Prescription issued</p>
+            <p className="mx-auto mt-2 mb-7 max-w-[38ch] text-[13.5px] leading-[1.7] text-ink-soft">
               The patient has been notified and can now order the prescribed
               medication from a verified pharmacy.
             </p>
             <Button onClick={onClose}>Done</Button>
           </div>
         ) : (
-          <div className="p-4 space-y-4">
+          <div className="space-y-5 p-5">
             <Input label="Diagnosis" value={diagnosis} onChange={setDiagnosis} placeholder="e.g. Bacterial throat infection" />
             <Input label="Notes for patient" value={notes} onChange={setNotes} placeholder="e.g. Complete the full course" />
             <div>
-              <p className="text-sm font-medium text-text-primary mb-2">Medications</p>
+              <p className="mb-2 text-[13px] font-semibold text-ink">Medications</p>
               <div className="space-y-3">
                 {items.map((it, i) => (
-                  <div key={i} className="grid grid-cols-2 gap-2 bg-surface-light rounded-xl p-3">
+                  <div key={i} className="grid grid-cols-2 gap-2 border border-hair bg-canvas p-3">
                     <input
                       value={it.name}
                       onChange={(e) => update(i, "name", e.target.value)}
                       placeholder="Medication (e.g. Amoxicillin)"
-                      className="col-span-2 border border-surface-border rounded-lg px-3 py-2 text-[16px] outline-none focus:border-brand-teal"
+                      className="col-span-2 border border-hair bg-white px-3 py-2.5 text-[16px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-mute/70 focus:border-blue"
                     />
-                    <input value={it.dosage} onChange={(e) => update(i, "dosage", e.target.value)} placeholder="Dosage e.g. 500mg" className="border border-surface-border rounded-lg px-3 py-2 text-[16px] outline-none focus:border-brand-teal" />
-                    <input value={it.frequency} onChange={(e) => update(i, "frequency", e.target.value)} placeholder="Freq e.g. 3x daily" className="border border-surface-border rounded-lg px-3 py-2 text-[16px] outline-none focus:border-brand-teal" />
-                    <input value={it.duration} onChange={(e) => update(i, "duration", e.target.value)} placeholder="Duration e.g. 7 days" className="border border-surface-border rounded-lg px-3 py-2 text-[16px] outline-none focus:border-brand-teal" />
-                    <input value={it.quantity} onChange={(e) => update(i, "quantity", e.target.value)} type="number" min={1} placeholder="Qty" className="border border-surface-border rounded-lg px-3 py-2 text-[16px] outline-none focus:border-brand-teal" />
+                    <input value={it.dosage} onChange={(e) => update(i, "dosage", e.target.value)} placeholder="Dosage e.g. 500mg" className="border border-hair bg-white px-3 py-2.5 text-[16px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-mute/70 focus:border-blue" />
+                    <input value={it.frequency} onChange={(e) => update(i, "frequency", e.target.value)} placeholder="Freq e.g. 3x daily" className="border border-hair bg-white px-3 py-2.5 text-[16px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-mute/70 focus:border-blue" />
+                    <input value={it.duration} onChange={(e) => update(i, "duration", e.target.value)} placeholder="Duration e.g. 7 days" className="border border-hair bg-white px-3 py-2.5 text-[16px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-mute/70 focus:border-blue" />
+                    <input value={it.quantity} onChange={(e) => update(i, "quantity", e.target.value)} type="number" min={1} placeholder="Qty" className="border border-hair bg-white px-3 py-2.5 text-[16px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-mute/70 focus:border-blue" />
                   </div>
                 ))}
               </div>
               <Button
+                size="sm"
                 variant="ghost"
                 onClick={() =>
                   setItems([...items, { name: "", dosage: "", frequency: "", duration: "", quantity: 1 }])
                 }
-                className="!min-h-[38px] text-sm mt-2"
+                className="mt-3"
               >
-                <Plus size={15} /> Add medication
+                <Plus size={14} strokeWidth={1.8} /> Add medication
               </Button>
             </div>
             <Button onClick={issue} className="w-full">
@@ -118,31 +117,31 @@ export default function DoctorDashboard() {
   const [prescribing, setPrescribing] = useState(false);
 
   return (
-    <Shell role="doctor" title="Doctor dashboard">
-      <section className="rounded-2xl bg-gradient-to-br from-[#1D4ED8] to-[#4F46E5] text-white p-6 mb-6">
-        <h2 className="text-lg font-bold">
-          Welcome back, {state.currentUser?.fullName}
-        </h2>
-        <p className="text-white/85 text-sm mt-1">
-          Dio has prepared case summaries for your queue.
-        </p>
-      </section>
+    <Shell role="doctor">
+      <PageHead
+        eyebrow="Your practice"
+        title={state.currentUser?.fullName ?? "Doctor"}
+        lead="Dio summarises every case before it reaches you, so you open a consultation already knowing what it is about."
+      />
 
-      <div className="grid grid-cols-3 gap-2 mb-6">
+      <div className="mb-12 grid grid-cols-3 gap-6 sm:gap-10">
         {[
-          { icon: CalendarClock, n: upcoming.length, label: "Upcoming" },
-          { icon: CheckCircle2, n: completed.length, label: "Completed" },
-          { icon: Wallet, n: naira(earnings), label: "Earnings" },
+          { n: upcoming.length, label: "Upcoming" },
+          { n: completed.length, label: "Completed" },
+          { n: naira(earnings), label: "Earnings" },
         ].map((s) => (
-          <Card key={s.label} className="p-4 text-center">
-            <s.icon className="mx-auto text-blue-600 mb-1" size={18} />
-            <p className="text-lg font-bold text-brand-navy">{s.n}</p>
-            <p className="text-xs text-text-muted">{s.label}</p>
-          </Card>
+          <div key={s.label} className="border-t border-hair pt-4">
+            <p className="text-[clamp(1.4rem,3.6vw,1.9rem)] font-extrabold leading-none tracking-tightest text-blue">
+              {s.n}
+            </p>
+            <p className="mt-2 text-[12px] uppercase tracking-[0.14em] text-ink-mute">
+              {s.label}
+            </p>
+          </div>
         ))}
       </div>
 
-      <h2 className="font-bold text-brand-navy mb-3">Consultation queue</h2>
+      <SectionHead eyebrow="Queue" title="Consultations" />
       {upcoming.length === 0 && completed.length === 0 ? (
         <EmptyState
           title="No consultations yet"
@@ -153,19 +152,17 @@ export default function DoctorDashboard() {
           {upcoming.map((c) => {
             const aiCase = state.cases.find((k) => k.id === c.caseId);
             return (
-              <Card key={c.id} className="p-4">
-                <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-                  <p className="font-semibold text-brand-navy text-sm">{patientName}</p>
+              <Card key={c.id} className="p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[14.5px] font-semibold text-ink">{patientName}</p>
                   <Badge tone="blue">
                     {format(new Date(c.scheduledAt), "EEE d MMM, h:mm a")}
                   </Badge>
                 </div>
                 {aiCase ? (
-                  <div className="bg-surface-light rounded-xl p-3 mb-3">
-                    <p className="text-xs font-semibold text-brand-teal uppercase tracking-wide mb-1">
-                      Dio case summary
-                    </p>
-                    <p className="text-sm text-text-primary">
+                  <div className="mb-4 border-l-2 border-green-dark pl-4">
+                    <p className={EYEBROW}>Dio case summary</p>
+                    <p className="mt-2 text-[13.5px] leading-[1.7] text-ink-soft">
                       {aiCase.chiefComplaint ?? "Symptom conversation"} —{" "}
                       {aiCase.triageLevel} triage, Bucket {aiCase.bucket}
                       {aiCase.redFlags.length > 0 &&
@@ -173,21 +170,19 @@ export default function DoctorDashboard() {
                     </p>
                   </div>
                 ) : (
-                  <p className="text-xs text-text-muted mb-3">
+                  <p className="mb-4 text-[12.5px] text-ink-mute">
                     Direct booking — no Dio case attached.
                   </p>
                 )}
                 <div className="flex gap-2">
-                  <Button
-                    onClick={() => state.updateConsultation(c.id, "completed")}
-                    className="!min-h-[38px] text-sm"
-                  >
-                    <Video size={15} /> Join call (demo: completes)
+                  <Button size="sm" onClick={() => state.updateConsultation(c.id, "completed")}>
+                    <Video size={14} strokeWidth={1.8} /> Join call
                   </Button>
                   <Button
+                    size="sm"
                     variant="ghost"
                     onClick={() => state.updateConsultation(c.id, "cancelled")}
-                    className="!min-h-[38px] text-sm !text-red-600"
+                    className="!text-red-700"
                   >
                     Cancel
                   </Button>
@@ -197,19 +192,15 @@ export default function DoctorDashboard() {
           })}
 
           {completed.map((c) => (
-            <Card key={c.id} className="p-4 flex items-center justify-between gap-2">
+            <Card key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
               <div>
-                <p className="font-semibold text-brand-navy text-sm">{patientName}</p>
-                <p className="text-xs text-text-muted">
+                <p className="text-[14.5px] font-semibold text-ink">{patientName}</p>
+                <p className="mt-1 text-[12.5px] text-ink-mute">
                   Completed · {format(new Date(c.scheduledAt), "d MMM")}
                 </p>
               </div>
-              <Button
-                variant="secondary"
-                onClick={() => setPrescribing(true)}
-                className="!min-h-[38px] text-sm"
-              >
-                <FileText size={15} /> Write prescription
+              <Button size="sm" variant="secondary" onClick={() => setPrescribing(true)}>
+                <FileText size={14} strokeWidth={1.8} /> Write prescription
               </Button>
             </Card>
           ))}

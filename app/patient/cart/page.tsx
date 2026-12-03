@@ -1,8 +1,8 @@
 "use client";
 
 import { Minus, Plus, Trash2 } from "lucide-react";
-import Shell from "@/components/Shell";
-import { Button, Card, EmptyState } from "@/components/ui";
+import Shell, { PageHead } from "@/components/Shell";
+import { Button, EmptyState } from "@/components/ui";
 import { medicationById, pharmacyById } from "@/lib/demo-data";
 import { useApp } from "@/lib/store";
 import { naira } from "@/lib/types";
@@ -19,7 +19,8 @@ export default function CartPage() {
   const pharmacy = cartPharmacyId ? pharmacyById(cartPharmacyId) : null;
 
   return (
-    <Shell role="patient" title="Your cart">
+    <Shell role="patient">
+      <PageHead eyebrow="Order" title="Your cart." />
       {items.length === 0 ? (
         <EmptyState
           title="Your cart is empty"
@@ -29,57 +30,60 @@ export default function CartPage() {
       ) : (
         <>
           {pharmacy && (
-            <p className="text-sm text-text-secondary mb-4">
+            <p className="mb-6 text-[13.5px] text-ink-soft">
               Ordering from{" "}
-              <span className="font-semibold text-brand-navy">
-                {pharmacy.name}
-              </span>
-              , {pharmacy.city}
+              <span className="font-semibold text-ink">{pharmacy.name}</span>,{" "}
+              {pharmacy.city}
             </p>
           )}
-          <div className="space-y-2 mb-5">
+          <div className="border-t border-hair">
             {items.map(({ med, quantity }) => (
-              <Card key={med!.id} className="p-4 flex items-center gap-3">
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-brand-navy text-sm truncate">
+              <div
+                key={med!.id}
+                className="flex flex-wrap items-center gap-4 border-b border-hair py-5"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14.5px] font-semibold text-ink">
                     {med!.name} {med!.strength}
                   </p>
-                  <p className="text-xs text-text-muted">
+                  <p className="mt-1 text-[12.5px] text-ink-mute">
                     {naira(med!.price)} each
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center border border-hair">
                   <button
                     onClick={() => setCartQty(med!.id, quantity - 1)}
-                    className="w-9 h-9 rounded-lg border border-surface-border flex items-center justify-center text-text-secondary hover:border-brand-teal"
-                    aria-label="Decrease"
+                    className="flex h-10 w-10 items-center justify-center text-ink-mute transition-colors hover:bg-canvas hover:text-ink"
+                    aria-label={quantity === 1 ? "Remove" : "Decrease quantity"}
                   >
-                    {quantity === 1 ? <Trash2 size={15} /> : <Minus size={15} />}
+                    {quantity === 1 ? <Trash2 size={14} strokeWidth={1.7} /> : <Minus size={14} strokeWidth={1.7} />}
                   </button>
-                  <span className="w-6 text-center font-bold text-sm">
+                  <span className="w-9 text-center text-[14px] font-bold text-ink">
                     {quantity}
                   </span>
                   <button
                     onClick={() => setCartQty(med!.id, quantity + 1)}
-                    className="w-9 h-9 rounded-lg border border-surface-border flex items-center justify-center text-text-secondary hover:border-brand-teal"
-                    aria-label="Increase"
+                    className="flex h-10 w-10 items-center justify-center text-ink-mute transition-colors hover:bg-canvas hover:text-ink"
+                    aria-label="Increase quantity"
                   >
-                    <Plus size={15} />
+                    <Plus size={14} strokeWidth={1.7} />
                   </button>
                 </div>
-                <span className="font-bold text-brand-navy text-sm w-20 text-right">
+                <span className="w-24 text-right text-[14.5px] font-bold tracking-tightest text-ink">
                   {naira(med!.price * quantity)}
                 </span>
-              </Card>
+              </div>
             ))}
           </div>
-          <Card className="p-4 flex items-center justify-between mb-4">
-            <span className="text-sm text-text-secondary">Total</span>
-            <span className="text-xl font-bold text-brand-navy">
+          <div className="mt-8 flex items-end justify-between border-t-2 border-ink pt-5">
+            <span className="text-[12px] uppercase tracking-[0.14em] text-ink-mute">
+              Subtotal
+            </span>
+            <span className="text-[clamp(1.4rem,3.4vw,1.9rem)] font-extrabold leading-none tracking-tightest text-ink">
               {naira(total)}
             </span>
-          </Card>
-          <Button href="/patient/checkout" className="w-full">
+          </div>
+          <Button href="/patient/checkout" variant="accent" className="mt-8 w-full">
             Proceed to checkout
           </Button>
         </>

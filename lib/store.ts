@@ -12,14 +12,17 @@ import {
   DioMarkers,
   Order,
   OrderStatus,
+  PatientProfile,
   Prescription,
   PrescriptionItem,
+  ProviderApplication,
   Reminder,
   Role,
   User,
 } from "./types";
 import { medicationById, pharmacyById } from "./demo-data";
-import { CountryCode, DEFAULT_COUNTRY } from "./config/countries";
+import { CountryCode, DEFAULT_COUNTRY, getCountry } from "./config/countries";
+import { checkLicense } from "./verification";
 import { LanguageCode } from "./config/languages";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -36,6 +39,8 @@ interface AppState {
   dataSaver: boolean;
   consentAcceptedAt: string | null;
   dioDisclaimerAcceptedAt: string | null;
+  patientProfile: PatientProfile | null;
+  providerApplication: ProviderApplication | null;
 
   cart: CartItem[];
   cartPharmacyId: string | null;
@@ -49,8 +54,13 @@ interface AppState {
   auditLog: AuditEntry[];
   checkinDismissedAt: string | null;
 
-  login: (role: Role, fullName?: string, email?: string) => void;
+  login: (role: Role, fullName?: string, email?: string, demo?: boolean) => void;
   logout: () => void;
+
+  savePatientProfile: (profile: Omit<PatientProfile, "completedAt">) => void;
+  submitProviderApplication: (
+    app: Omit<ProviderApplication, "status" | "checkMessage" | "submittedAt">
+  ) => ProviderApplication;
 
   setCountry: (code: CountryCode) => void;
   setLanguage: (lang: LanguageCode) => void;
@@ -62,7 +72,7 @@ interface AppState {
   addToCart: (medicationId: string, pharmacyId: string) => AddToCartResult;
   setCartQty: (medicationId: string, quantity: number) => void;
   clearCart: () => void;
-  placeOrder: (deliveryAddress: string) => Order;
+  placeOrder: (deliveryAddress: string, deliveryFee?: number) => Order;
   advanceOrder: (orderId: string) => void;
 
   createCase: (type: AICase["type"], linkedOrderId?: string) => AICase;
@@ -109,6 +119,44 @@ const DEMO_NAMES: Record<Role, string> = {
   admin: "MediConnect Admin",
 };
 
+/** Pre-filled onboarding so the demo logins land on a working dashboard. */
+function demoOnboarding(role: Role) {
+  if (role === "patient")
+    return {
+      consentAcceptedAt: now(),
+      patientProfile: {
+        dateOfBirth: "1994-03-18",
+        sex: "female" as const,
+        city: "Lagos",
+        phone: "+234 801 234 5678",
+        conditions: ["Asthma"],
+        allergies: ["Penicillin"],
+        medications: "Salbutamol inhaler, as needed",
+        emergencyContactName: "Chidi Okafor",
+        emergencyContactPhone: "+234 802 987 6543",
+        completedAt: now(),
+      },
+    };
+  if (role === "doctor" || role === "nurse" || role === "pharmacy") {
+    const bodies = getCountry(DEFAULT_COUNTRY).licensing;
+    return {
+      providerApplication: {
+        type: role,
+        fullName: DEMO_NAMES[role],
+        licenseNumber:
+          role === "doctor" ? "MDCN72104" : role === "nurse" ? "NMCN33915" : "PCN8820",
+        registryBody: bodies[role],
+        city: "Lagos",
+        specialty: role === "doctor" ? "Neurology" : undefined,
+        status: "verified" as const,
+        checkMessage: `Verified against ${bodies[role]} registry.`,
+        submittedAt: now(),
+      },
+    };
+  }
+  return {};
+}
+
 export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
@@ -118,9 +166,11 @@ export const useApp = create<AppState>()(
       dataSaver: false,
       consentAcceptedAt: null,
       dioDisclaimerAcceptedAt: null,
+      patientProfile: null,
+      providerApplication: null,
       ...initialData,
 
-      login: (role, fullName, email) =>
+      login: (role, fullName, email, demo) =>
         set({
           currentUser: {
             id: uid(),
@@ -129,9 +179,33 @@ export const useApp = create<AppState>()(
             email: email || `${role}@demo.mediconnect.africa`,
             city: "Lagos",
           },
+          // Demo quick-enter lands straight on the dashboard; a real sign-up
+          // walks the onboarding flow, so only seed when demo is explicit.
+          ...(demo ? demoOnboarding(role) : {}),
         }),
 
-      logout: () => set({ currentUser: null }),
+      savePatientProfile: (profile) =>
+        set({ patientProfile: { ...profile, completedAt: now() } }),
+
+      submitProviderApplication: (app) => {
+        const check = checkLicense(get().countryCode, app.type, app.licenseNumber);
+        const application: ProviderApplication = {
+          ...app,
+          status: check.ok ? "verified" : "review",
+          checkMessage: check.message,
+          submittedAt: now(),
+        };
+        set({ providerApplication: application });
+        get().addNotification(
+          check.ok ? "Licence verified" : "Licence under review",
+          check.message,
+          `/${app.type}/dashboard`
+        );
+        return application;
+      },
+
+      logout: () =>
+        set({ currentUser: null, patientProfile: null, providerApplication: null }),
 
       setCountry: (code) => set({ countryCode: code, language: "en" }),
       setLanguage: (lang) => set({ language: lang }),
@@ -180,7 +254,7 @@ export const useApp = create<AppState>()(
 
       clearCart: () => set({ cart: [], cartPharmacyId: null }),
 
-      placeOrder: (deliveryAddress) => {
+      placeOrder: (deliveryAddress, deliveryFee) => {
         const { cart, cartPharmacyId } = get();
         const items = cart.map((c) => {
           const m = medicationById(c.medicationId)!;
@@ -192,12 +266,17 @@ export const useApp = create<AppState>()(
             unitPrice: m.price,
           };
         });
+        // Default to the current country's fee so a caller that forgets to
+        // pass one still records what checkout actually charged.
+        const fee = deliveryFee ?? getCountry(get().countryCode).deliveryFee;
+        const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
         const order: Order = {
           id: uid(),
           pharmacyId: cartPharmacyId!,
           status: "confirmed",
           items,
-          total: items.reduce((s, i) => s + i.unitPrice * i.quantity, 0),
+          deliveryFee: fee,
+          total: subtotal + fee,
           deliveryAddress,
           paystackReference: "PSK-" + uid().toUpperCase(),
           createdAt: now(),
@@ -397,6 +476,8 @@ export const useApp = create<AppState>()(
           ...initialData,
           consentAcceptedAt: null,
           dioDisclaimerAcceptedAt: null,
+          patientProfile: null,
+          providerApplication: null,
         }),
     }),
     { name: "mediconnect-demo" }

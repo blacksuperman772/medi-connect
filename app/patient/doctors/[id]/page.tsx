@@ -2,9 +2,9 @@
 
 import { Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { Star, Phone, Flag, GraduationCap, Languages, Building2 } from "lucide-react";
+import { Star, Phone, Flag } from "lucide-react";
 import Shell from "@/components/Shell";
-import { Badge, Button, Card, EmptyState, VerifiedBadge } from "@/components/ui";
+import { Button, EYEBROW, EmptyState, VerifiedBadge } from "@/components/ui";
 import { doctorById } from "@/lib/demo-data";
 import { naira } from "@/lib/types";
 
@@ -25,84 +25,81 @@ function DoctorProfile() {
 
   return (
     <>
-      <Card className="overflow-hidden mb-4">
-        <div className="bg-gradient-to-br from-[#1D4ED8] to-[#4F46E5] p-6 text-white">
-          <div className="flex items-center gap-4">
-            <span className="w-16 h-16 rounded-full bg-white/20 backdrop-blur font-bold flex items-center justify-center text-2xl">
-              {doctor.name.replace("Dr. ", "").charAt(0)}
-            </span>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg font-bold">{doctor.name}</h1>
-                <span className="[&>span]:!text-white/90">
-                  <VerifiedBadge />
-                </span>
-              </div>
-              <p className="text-white/85 text-sm">{doctor.specialty}</p>
-              <p className="flex items-center gap-1 text-xs text-white/75 mt-1">
-                <Star size={13} fill="currentColor" /> {doctor.rating} ·{" "}
-                {doctor.totalConsultations.toLocaleString()} consultations
-              </p>
-            </div>
-          </div>
+      <header className="border-b border-hair pb-7">
+        <p className={EYEBROW}>{doctor.specialty}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1
+            className="font-extrabold leading-[1.05] tracking-tightest text-ink"
+            style={{ fontSize: "clamp(1.6rem, 3.4vw, 2.3rem)" }}
+          >
+            {doctor.name}
+          </h1>
+          <VerifiedBadge />
         </div>
-        <div className="p-5 space-y-4">
-          <p className="text-sm text-text-secondary leading-relaxed">
-            {doctor.bio}
-          </p>
-          <div className="grid sm:grid-cols-2 gap-3 text-sm">
-            <p className="flex items-center gap-2 text-text-secondary">
-              <Building2 size={16} className="text-brand-teal shrink-0" />
-              {doctor.hospital}, {doctor.city}
-            </p>
-            <p className="flex items-center gap-2 text-text-secondary">
-              <GraduationCap size={16} className="text-brand-teal shrink-0" />
-              {doctor.qualifications.join(" · ")}
-            </p>
-            <p className="flex items-center gap-2 text-text-secondary">
-              <Languages size={16} className="text-brand-teal shrink-0" />
-              {doctor.languages.join(", ")}
-            </p>
-            <p className="text-text-secondary">
-              <Badge tone="teal">{doctor.yearsExperience} years experience</Badge>
-            </p>
-          </div>
-        </div>
-      </Card>
+        <p className="mt-3 flex items-center gap-1.5 text-[13px] text-ink-soft">
+          <Star size={12} fill="currentColor" className="text-amber-500" /> {doctor.rating} ·{" "}
+          {doctor.totalConsultations.toLocaleString()} consultations
+        </p>
+      </header>
 
-      <Card className="p-5 mb-4 flex items-center justify-between">
+      <p className="mt-8 max-w-[62ch] text-[15px] leading-[1.8] text-ink-soft">
+        {doctor.bio}
+      </p>
+
+      <dl className="mt-9 border-t border-hair">
+        {[
+          ["Practice", `${doctor.hospital}, ${doctor.city}`],
+          ["Qualifications", doctor.qualifications.join(" · ")],
+          ["Languages", doctor.languages.join(", ")],
+          ["Experience", `${doctor.yearsExperience} years`],
+        ].map(([k, v]) => (
+          <div
+            key={k}
+            className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-hair py-3.5"
+          >
+            <dt className="text-[12px] uppercase tracking-[0.14em] text-ink-mute">{k}</dt>
+            <dd className="text-right text-[13.5px] text-ink">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-10 flex flex-wrap items-end justify-between gap-5 border-t-2 border-ink pt-6">
         <div>
-          <p className="text-xs text-text-muted">Video consultation</p>
-          <p className="text-xl font-bold text-brand-navy">{naira(doctor.fee)}</p>
+          <p className={EYEBROW}>Video consultation</p>
+          <p className="mt-1.5 text-[clamp(1.4rem,3.4vw,1.9rem)] font-extrabold leading-none tracking-tightest text-ink">
+            {naira(doctor.fee)}
+          </p>
         </div>
         <Button
+          variant="accent"
           href={`/patient/doctors/${doctor.id}/book${caseId ? `?caseId=${caseId}` : ""}`}
         >
           Book consultation
         </Button>
-      </Card>
+      </div>
 
-      <div className="flex gap-2">
+      <div className="mt-8 flex flex-wrap gap-3">
         <Button
+          size="sm"
           variant="secondary"
           onClick={() => alert("Call +234 800 000 0000 (demo)")}
-          className="flex-1"
         >
-          <Phone size={16} /> Click to call
+          <Phone size={14} strokeWidth={1.8} /> Click to call
         </Button>
         <Button
+          size="sm"
           variant="ghost"
           onClick={() =>
             alert("Report submitted. Our team will review within 24 hours.")
           }
-          className="flex-1 !text-red-600"
+          className="!text-red-700"
         >
-          <Flag size={16} /> Report
+          <Flag size={14} strokeWidth={1.8} /> Report
         </Button>
       </div>
-      <p className="text-xs text-text-muted text-center mt-4 max-w-sm mx-auto">
-        Booking through MediConnect keeps your full history with Dio — off-platform
-        visits can&apos;t be followed up or protected.
+      <p className="mt-8 max-w-[54ch] border-t border-hair pt-6 text-[12.5px] leading-[1.7] text-ink-mute">
+        Booking through MediConnect keeps your full history with Dio —
+        off-platform visits can&apos;t be followed up or protected.
       </p>
     </>
   );

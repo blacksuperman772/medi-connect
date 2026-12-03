@@ -3,75 +3,93 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { useApp } from "@/lib/store";
-import { Button, Input } from "@/components/ui";
+import { Button, EYEBROW, Input } from "@/components/ui";
 import AuthShell from "@/components/AuthShell";
 
 export default function RegisterPage() {
   const router = useRouter();
   const login = useApp((s) => s.login);
-  const acceptConsent = useApp((s) => s.acceptConsent);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || !email.trim() || password.length < 6) {
-      setError("Fill all fields. Password must be at least 6 characters.");
+      setError("Fill every field. Your password needs at least 6 characters.");
       return;
     }
-    if (!consent) {
-      setError("Please accept the Privacy Policy to continue.");
-      return;
-    }
+    // Real sign-up: no demo flag, so onboarding runs for real.
     login("patient", fullName.trim(), email.trim());
-    acceptConsent();
     router.push("/onboarding/role-select");
   };
 
   return (
     <AuthShell
+      image="/images/about-care.webp"
       quote={{
         text: "It felt like texting a doctor friend who already knew my history.",
         name: "Amara Okafor",
         role: "Patient, Lagos",
       }}
     >
-      <h1 className="font-display text-2xl font-bold text-brand-navy mb-1">
-        Create your account
+      <p className={EYEBROW}>Create account</p>
+      <h1
+        className="mt-3 font-extrabold leading-[1.06] tracking-tightest text-ink"
+        style={{ fontSize: "clamp(1.7rem, 4vw, 2.2rem)" }}
+      >
+        One account for your whole health history.
       </h1>
-      <p className="text-sm text-text-secondary mb-6">
-        One account for your whole health journey.
+      <p className="mt-4 text-[14.5px] leading-[1.7] text-ink-soft">
+        Takes about two minutes. You tell us your history once, and never
+        repeat it in a waiting room again.
       </p>
-      <form onSubmit={submit} className="space-y-4">
-        <Input label="Full name" value={fullName} onChange={setFullName} placeholder="Amara Okafor" />
-        <Input label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" />
-        <Input label="Password" type="password" value={password} onChange={setPassword} placeholder="At least 6 characters" />
-        <label className="flex items-start gap-2.5 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 w-5 h-5 accent-brand-teal shrink-0"
-          />
-          <span className="text-xs text-text-secondary leading-relaxed">
-            I agree to the{" "}
-            <Link href="/privacy" className="text-brand-teal font-semibold underline">
-              Privacy Policy
-            </Link>{" "}
-            and consent to my health data being processed to provide my care.
-            It is encrypted, never sold, and I can export or delete it anytime.
-          </span>
-        </label>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <Button type="submit" className="w-full">Continue</Button>
+
+      <form onSubmit={submit} className="mt-9 space-y-5">
+        <Input
+          label="Full name"
+          value={fullName}
+          onChange={setFullName}
+          placeholder="Amara Okafor"
+        />
+        <Input
+          label="Email"
+          type="email"
+          value={email}
+          onChange={setEmail}
+          placeholder="you@example.com"
+        />
+        <Input
+          label="Password"
+          type="password"
+          value={password}
+          onChange={setPassword}
+          placeholder="At least 6 characters"
+        />
+        {error && (
+          <p className="border-l-2 border-red-600 pl-3 text-[13px] text-red-700">
+            {error}
+          </p>
+        )}
+        <Button type="submit" className="w-full">
+          Continue <ArrowRight size={16} strokeWidth={1.8} />
+        </Button>
+        <p className="text-[12px] leading-[1.7] text-ink-mute">
+          We ask for your health consent in the next step, before anything is
+          stored.{" "}
+          <Link href="/privacy" className="font-semibold text-blue underline">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </form>
-      <p className="text-sm text-text-secondary mt-5 text-center">
+
+      <p className="mt-7 text-center text-[13.5px] text-ink-soft">
         Already have an account?{" "}
-        <Link href="/login" className="text-brand-teal font-semibold">
+        <Link href="/login" className="font-semibold text-blue hover:underline">
           Sign in
         </Link>
       </p>

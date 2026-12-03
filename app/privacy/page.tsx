@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import MarketingLayout from "@/components/marketing/MarketingLayout";
+import PageHero from "@/components/marketing/PageHero";
 
 const SECTIONS = [
   {
@@ -24,42 +24,39 @@ const SECTIONS = [
   },
   {
     h: "Where this applies",
-    p: "MediConnect complies with the data-protection law of each country it operates in, Nigeria's NDPR today, and GDPR/HIPAA-equivalent standards as we expand. Your emergency number and licensing checks are localised to your country.",
+    p: "MediConnect complies with the data-protection law of each country it operates in — Nigeria's NDPR today, and GDPR/HIPAA-equivalent standards as we expand. Your emergency number and licensing checks are localised to your country.",
   },
 ];
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen">
-      <header className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-3">
-        <Link href="/register" className="p-2 -ml-2 rounded-lg hover:bg-surface-light text-text-secondary">
-          <ArrowLeft size={20} />
-        </Link>
-        <span className="flex items-center gap-2 font-bold text-brand-navy">
-          <ShieldCheck size={18} className="text-brand-teal" /> Privacy &amp; Data
-        </span>
-      </header>
-      <main className="max-w-2xl mx-auto px-4 py-6">
-        <h1 className="font-display text-2xl font-bold text-brand-navy mb-2">
-          Your privacy, in plain language
-        </h1>
-        <p className="text-sm text-text-secondary mb-8">
-          Health is personal. Here is exactly what MediConnect does with your
-          information, no fine print.
-        </p>
-        <div className="space-y-6">
+    <MarketingLayout>
+      <PageHero
+        eyebrow="Privacy"
+        title="Your privacy, in plain language."
+        sub="Health is personal. Here is exactly what MediConnect does with your information — no fine print."
+        image="/images/quote-care.webp"
+      />
+
+      <section className="mx-auto max-w-[760px] px-6 py-20 sm:py-28">
+        <div className="border-t border-hair">
           {SECTIONS.map((s) => (
-            <div key={s.h}>
-              <h2 className="font-bold text-brand-navy mb-1">{s.h}</h2>
-              <p className="text-sm text-text-secondary leading-relaxed">{s.p}</p>
+            <div
+              key={s.h}
+              className="grid gap-x-10 gap-y-3 border-b border-hair py-9 sm:grid-cols-[minmax(0,180px)_1fr]"
+            >
+              <h2 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink">
+                {s.h}
+              </h2>
+              <p className="text-[15px] leading-[1.8] text-ink-soft">{s.p}</p>
             </div>
           ))}
         </div>
-        <p className="text-xs text-text-muted mt-10">
+        <p className="mt-10 text-[12.5px] leading-[1.7] text-ink-mute">
           Powered by KnoxxTech · This is an MVP privacy summary; a full legal
           policy is required before production launch in each market.
         </p>
-      </main>
-    </div>
+      </section>
+    </MarketingLayout>
   );
 }

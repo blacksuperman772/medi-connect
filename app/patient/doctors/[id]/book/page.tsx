@@ -4,8 +4,8 @@ import { Suspense, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { addDays, format, setHours, setMinutes, startOfDay } from "date-fns";
 import { CalendarCheck, CheckCircle2 } from "lucide-react";
-import Shell from "@/components/Shell";
-import { Button, Card, EmptyState } from "@/components/ui";
+import Shell, { PageHead } from "@/components/Shell";
+import { Button, EYEBROW, EmptyState } from "@/components/ui";
 import { doctorById } from "@/lib/demo-data";
 import { useApp } from "@/lib/store";
 import { naira } from "@/lib/types";
@@ -38,19 +38,24 @@ function Booking() {
 
   if (booked)
     return (
-      <div className="flex flex-col items-center text-center py-16">
-        <CheckCircle2 className="text-brand-green mb-4" size={56} />
-        <h2 className="text-xl font-bold text-brand-navy mb-1">
-          Consultation booked
+      <div className="mx-auto max-w-[460px] py-16">
+        <CheckCircle2 className="text-green-dark" strokeWidth={1.3} size={32} />
+        <h2
+          className="mt-5 font-extrabold leading-[1.08] tracking-tightest text-ink"
+          style={{ fontSize: "clamp(1.6rem, 3.6vw, 2.1rem)" }}
+        >
+          Consultation booked.
         </h2>
-        <p className="text-sm text-text-secondary max-w-xs mb-6">
+        <p className="mt-4 text-[14.5px] leading-[1.75] text-ink-soft">
           {doctor.name} will see you on{" "}
           {format(setMinutes(setHours(day, hour!), 0), "EEEE d MMMM 'at' h:mm a")}.
           You&apos;ll get a reminder before your call.
         </p>
-        <div className="flex gap-2">
-          <Button href="/patient/dashboard">Go to dashboard</Button>
-          <Button variant="secondary" href="/patient/dio">
+        <div className="mt-9 flex flex-col gap-3 border-t border-hair pt-7 sm:flex-row">
+          <Button href="/patient/dashboard" className="flex-1">
+            Go to dashboard
+          </Button>
+          <Button variant="secondary" href="/patient/dio" className="flex-1">
             Talk to Dio
           </Button>
         </div>
@@ -66,20 +71,17 @@ function Booking() {
 
   return (
     <>
-      <Card className="p-4 mb-4 flex items-center gap-3">
-        <span className="w-11 h-11 rounded-full bg-gradient-to-br from-[#1D4ED8] to-[#4F46E5] text-white font-bold flex items-center justify-center">
-          {doctor.name.replace("Dr. ", "").charAt(0)}
-        </span>
-        <div>
-          <p className="font-bold text-brand-navy text-sm">{doctor.name}</p>
-          <p className="text-xs text-text-muted">
-            {doctor.specialty} · {naira(doctor.fee)} per session
-          </p>
-        </div>
-      </Card>
+      <div className="mb-10 border-b border-hair pb-5">
+        <p className="text-[15px] font-bold tracking-tightest text-ink">
+          {doctor.name}
+        </p>
+        <p className="mt-1 text-[12.5px] text-ink-mute">
+          {doctor.specialty} · {naira(doctor.fee)} per session
+        </p>
+      </div>
 
-      <h2 className="font-bold text-brand-navy text-sm mb-2">Pick a day</h2>
-      <div className="flex gap-2 overflow-x-auto pb-2 mb-4">
+      <p className={EYEBROW}>Pick a day</p>
+      <div className="mb-10 mt-4 flex gap-2 overflow-x-auto pb-2">
         {days.map((d) => {
           const active = d.getTime() === day.getTime();
           return (
@@ -89,31 +91,35 @@ function Booking() {
                 setDay(d);
                 setHour(null);
               }}
-              className={`shrink-0 w-16 py-2.5 rounded-xl border text-center transition-colors ${
+              aria-pressed={active}
+              className={`w-16 shrink-0 border py-3 text-center transition-colors duration-200 ${
                 active
-                  ? "bg-brand-teal border-brand-teal text-white"
-                  : "bg-white border-surface-border text-text-secondary hover:border-brand-teal"
+                  ? "border-ink bg-ink text-white"
+                  : "border-hair text-ink-soft hover:border-ink/40 hover:text-ink"
               }`}
             >
-              <span className="block text-xs font-medium">
+              <span className="block text-[11px] font-medium uppercase tracking-[0.1em]">
                 {format(d, "EEE")}
               </span>
-              <span className="block text-lg font-bold">{format(d, "d")}</span>
+              <span className="mt-0.5 block text-[17px] font-bold tracking-tightest">
+                {format(d, "d")}
+              </span>
             </button>
           );
         })}
       </div>
 
-      <h2 className="font-bold text-brand-navy text-sm mb-2">Pick a time</h2>
-      <div className="grid grid-cols-4 gap-2 mb-6">
+      <p className={EYEBROW}>Pick a time</p>
+      <div className="mb-11 mt-4 grid grid-cols-4 gap-2">
         {SLOT_HOURS.map((h) => (
           <button
             key={h}
             onClick={() => setHour(h)}
-            className={`py-2.5 rounded-xl border text-sm font-semibold transition-colors ${
+            aria-pressed={hour === h}
+            className={`min-h-[44px] border text-[13px] font-semibold transition-colors duration-200 ${
               hour === h
-                ? "bg-brand-teal border-brand-teal text-white"
-                : "bg-white border-surface-border text-text-secondary hover:border-brand-teal"
+                ? "border-ink bg-ink text-white"
+                : "border-hair text-ink-soft hover:border-ink/40 hover:text-ink"
             }`}
           >
             {format(setHours(new Date(), h), "h a")}
@@ -121,13 +127,12 @@ function Booking() {
         ))}
       </div>
 
-      <Button onClick={confirm} disabled={hour === null} className="w-full">
-        <CalendarCheck size={18} />
+      <Button onClick={confirm} variant="accent" disabled={hour === null} className="w-full">
+        <CalendarCheck size={16} strokeWidth={1.8} />
         Confirm booking · {naira(doctor.fee)}
       </Button>
-      <p className="text-xs text-text-muted text-center mt-3">
-        Payment is collected securely via Paystack at confirmation (demo mode:
-        payment simulated).
+      <p className={`${EYEBROW} mt-4 text-center`}>
+        Demo mode — Paystack payment simulated
       </p>
     </>
   );
@@ -135,10 +140,13 @@ function Booking() {
 
 export default function BookingPage() {
   return (
-    <Shell role="patient" title="Book consultation">
-      <Suspense>
-        <Booking />
-      </Suspense>
+    <Shell role="patient">
+      <PageHead eyebrow="Appointment" title="Book a consultation." />
+      <div className="mx-auto max-w-[560px]">
+        <Suspense>
+          <Booking />
+        </Suspense>
+      </div>
     </Shell>
   );
 }

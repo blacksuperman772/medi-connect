@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { format, formatDistanceToNow } from "date-fns";
-import { MessageSquare, Phone, Star, Wallet, Clock } from "lucide-react";
-import Shell from "@/components/Shell";
-import { Badge, Button, Card, EmptyState } from "@/components/ui";
+import { MessageSquare, Phone, Clock } from "lucide-react";
+import Shell, { PageHead } from "@/components/Shell";
+import { Badge, Button, Card, EYEBROW, EmptyState, SectionHead } from "@/components/ui";
 import { useApp } from "@/lib/store";
 import { naira } from "@/lib/types";
 
@@ -53,52 +53,60 @@ export default function NurseDashboard() {
   const earnings = completed.reduce((sum, s) => sum + (s.billed ?? 0), 0);
 
   return (
-    <Shell role="nurse" title="Nurse dashboard">
-      <section className="rounded-2xl bg-gradient-to-br from-[#0891B2] to-[#0D9488] text-white p-6 mb-6">
-        <h2 className="text-lg font-bold">Welcome, {state.currentUser?.fullName}</h2>
-        <p className="text-white/85 text-sm mt-1">You&apos;re visible to patients for nurse chat and follow-up care.</p>
-      </section>
-
-      <div className="grid grid-cols-3 gap-2 mb-6">
-        {[{ icon: MessageSquare, n: waiting.length, label: "Waiting" }, { icon: Wallet, n: naira(earnings), label: "Earnings" }, { icon: Star, n: "4.9", label: "Rating" }].map((s) => (
-          <Card key={s.label} className="p-4 text-center">
-            <s.icon className="mx-auto text-cyan-700 mb-1" size={18} />
-            <p className="text-lg font-bold text-brand-navy">{s.n}</p>
-            <p className="text-xs text-text-muted">{s.label}</p>
-          </Card>
+    <Shell role="nurse">
+      <PageHead
+        eyebrow="On shift"
+        title={state.currentUser?.fullName ?? "Nurse"}
+        lead="You are visible to patients for nurse chat and follow-up care. Sessions are billed by the minute, from the moment you accept."
+      />
+      <div className="mb-12 grid grid-cols-3 gap-6 sm:gap-10">
+        {[
+          { n: waiting.length, label: "Waiting" },
+          { n: naira(earnings), label: "Earnings" },
+          { n: "4.9", label: "Rating" },
+        ].map((s) => (
+          <div key={s.label} className="border-t border-hair pt-4">
+            <p className="text-[clamp(1.4rem,3.6vw,1.9rem)] font-extrabold leading-none tracking-tightest text-blue">
+              {s.n}
+            </p>
+            <p className="mt-2 text-[12px] uppercase tracking-[0.14em] text-ink-mute">
+              {s.label}
+            </p>
+          </div>
         ))}
       </div>
 
+
       {active ? (
-        <Card className="p-5 mb-6 border-brand-teal/40 bg-surface-light">
-          <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <section className="mb-12 border-l-2 border-green-dark pl-5 sm:pl-7">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-sm font-semibold text-brand-teal uppercase tracking-wide">Active session</p>
-              <p className="text-base font-bold text-brand-navy">{active.patientName} · {active.topic}</p>
+              <p className={EYEBROW}>Active session</p>
+              <p className="mt-2 text-[17px] font-bold tracking-tightest text-ink">{active.patientName} · {active.topic}</p>
             </div>
             <Badge tone="green">In progress</Badge>
           </div>
-          <p className="text-xs text-text-secondary mb-4 flex items-center gap-1"><Clock size={14} /> Started {format(new Date(active.startedAt as string), "d MMM, h:mm a")}</p>
-          <div className="flex gap-2">
-            <Button variant="secondary" className="flex-1"><Phone size={16} /> Call patient</Button>
-            <Button onClick={() => end(active.id)} className="flex-1">End session</Button>
+          <p className="mb-6 flex items-center gap-1.5 text-[12.5px] text-ink-mute"><Clock size={13} strokeWidth={1.6} /> Started {format(new Date(active.startedAt as string), "d MMM, h:mm a")}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="secondary"><Phone size={15} strokeWidth={1.7} /> Call patient</Button>
+            <Button variant="accent" onClick={() => end(active.id)}>End session</Button>
           </div>
-        </Card>
+        </section>
       ) : (
-        <div className="mb-6">
-          <h2 className="font-bold text-brand-navy mb-3">Waiting for you</h2>
+        <div className="mb-12">
+          <SectionHead eyebrow="Requests" title="Waiting for you" />
           {waiting.length === 0 ? (
             <EmptyState title="No waiting patients" message="New nurse chat requests will appear here." />
           ) : (
             <div className="space-y-3">
               {waiting.map((s) => (
-                <Card key={s.id} className="p-4 flex items-center justify-between gap-3 flex-wrap">
+                <Card key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
                   <div>
-                    <p className="font-semibold text-brand-navy text-sm">{s.patientName}</p>
-                    <p className="text-xs text-text-secondary">{s.topic}</p>
-                    <p className="text-[11px] text-text-muted mt-1">Requested {formatDistanceToNow(new Date(s.startedAt as string))} ago</p>
+                    <p className="text-[14.5px] font-semibold text-ink">{s.patientName}</p>
+                    <p className="mt-1 text-[13px] text-ink-soft">{s.topic}</p>
+                    <p className="mt-1.5 text-[12px] text-ink-mute">Requested {formatDistanceToNow(new Date(s.startedAt as string))} ago</p>
                   </div>
-                  <Button onClick={() => accept(s.id)} className="!min-h-[38px] text-sm"><MessageSquare size={15} /> Accept</Button>
+                  <Button size="sm" onClick={() => accept(s.id)}><MessageSquare size={14} strokeWidth={1.8} /> Accept</Button>
                 </Card>
               ))}
             </div>
@@ -106,16 +114,16 @@ export default function NurseDashboard() {
         </div>
       )}
 
-      <h2 className="font-bold text-brand-navy mb-3">Recent sessions</h2>
+      <SectionHead eyebrow="History" title="Recent sessions" />
       <div className="space-y-3">
-        {completed.length === 0 && <p className="text-xs text-text-muted">No completed sessions yet.</p>}
+        {completed.length === 0 && <p className="text-[13px] text-ink-mute">No completed sessions yet.</p>}
         {completed.map((s) => (
-          <Card key={s.id} className="p-4 flex items-center justify-between gap-3">
+          <Card key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
             <div>
-              <p className="font-semibold text-brand-navy text-sm">{s.patientName} · {s.topic}</p>
-              <p className="text-xs text-text-secondary">{s.minutes} min · {naira(s.billed ?? 0)}</p>
+              <p className="text-[14.5px] font-semibold text-ink">{s.patientName} · {s.topic}</p>
+              <p className="mt-1 text-[12.5px] text-ink-mute">{s.minutes} min · {naira(s.billed ?? 0)}</p>
             </div>
-            <Badge tone="teal">Paid</Badge>
+            <Badge tone="green">Paid</Badge>
           </Card>
         ))}
       </div>

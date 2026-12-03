@@ -4,19 +4,19 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowUp,
   MapPin,
-  MessageCircleHeart,
   Phone,
-  Send,
   Stethoscope,
 } from "lucide-react";
 import Shell from "@/components/Shell";
-import { Button, Card, DioDots } from "@/components/ui";
+import { Button, DioDots, EYEBROW } from "@/components/ui";
 import { useApp } from "@/lib/store";
 import { cheaperGenericFor, MEDICATIONS, pharmacyById } from "@/lib/demo-data";
 import { getCountry } from "@/lib/config/countries";
 import { translate } from "@/lib/i18n";
 import { AICase, naira } from "@/lib/types";
+import { buildDioHistory } from "@/lib/dio/history";
 
 function SourcingCard({ otc, caseId }: { otc: string; caseId: string }) {
   const router = useRouter();
@@ -45,53 +45,56 @@ function SourcingCard({ otc, caseId }: { otc: string; caseId: string }) {
   };
 
   return (
-    <Card className="p-4 my-2 max-w-md">
-      <p className="text-xs font-semibold text-brand-teal uppercase tracking-wide mb-2">
-        Where to get this
-      </p>
-      <div className="space-y-2">
+    <div className="my-6 max-w-[520px] border border-hair bg-white p-5">
+      <p className={EYEBROW}>Where to get this</p>
+      <div className="mt-4 border-t border-hair">
         {matches.slice(0, 3).map((m) => {
           const ph = pharmacyById(m.pharmacyId);
           return (
             <div
               key={m.id}
-              className="flex items-center justify-between gap-2 bg-surface-light rounded-xl p-3"
+              className="flex items-center justify-between gap-3 border-b border-hair py-3.5"
             >
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-brand-navy truncate">
+                <p className="truncate text-[14px] font-semibold text-ink">
                   {m.name} {m.strength}
                 </p>
-                <p className="text-xs text-text-muted truncate">
+                <p className="mt-0.5 truncate text-[12.5px] text-ink-mute">
                   {ph?.name} · {ph?.city} ·{" "}
                   {m.inStock ? naira(m.price) : "Out of stock"}
                 </p>
               </div>
               <Button
+                size="sm"
                 disabled={!m.inStock}
                 onClick={() => order(m.id, m.pharmacyId)}
-                className="!min-h-[36px] !px-3 text-xs shrink-0"
+                className="shrink-0"
               >
-                Order now
+                Order
               </Button>
             </div>
           );
         })}
       </div>
       {cheaper && cheapestShown && (
-        <p className="text-xs text-brand-green mt-3 flex items-start gap-1.5">
-          <span className="font-semibold shrink-0">Save money:</span>
-          <span>
-            {cheaper.genericName} is the same active ingredient — {cheaper.name}{" "}
-            at {pharmacyById(cheaper.pharmacyId)?.name} is {naira(cheaper.price)}{" "}
-            vs {naira(cheapestShown.price)}.
-          </span>
+        <p className="mt-4 border-l-2 border-green-dark pl-3 text-[12.5px] leading-[1.7] text-green-dark">
+          <span className="font-semibold">Save money:</span>{" "}
+          {cheaper.genericName} is the same active ingredient — {cheaper.name} at{" "}
+          {pharmacyById(cheaper.pharmacyId)?.name} is {naira(cheaper.price)} vs{" "}
+          {naira(cheapestShown.price)}.
         </p>
       )}
-    </Card>
+    </div>
   );
 }
 
-function EmergencyCard({ specialty, emergencyNumber }: { specialty?: string; emergencyNumber: string }) {
+function EmergencyCard({
+  specialty,
+  emergencyNumber,
+}: {
+  specialty?: string;
+  emergencyNumber: string;
+}) {
   const [located, setLocated] = useState<string | null>(null);
   const lang = useApp((s) => s.language);
   const t = (k: Parameters<typeof translate>[1]) => translate(lang, k);
@@ -111,37 +114,39 @@ function EmergencyCard({ specialty, emergencyNumber }: { specialty?: string; eme
   };
 
   return (
-    <div className="my-2 max-w-md rounded-2xl border-2 border-red-300 bg-red-50 p-4">
-      <p className="flex items-center gap-2 text-sm font-bold text-red-700 mb-3">
-        <AlertTriangle size={18} /> {t("emergency.title")}
+    <div className="my-6 max-w-[520px] border-2 border-red-700 bg-white p-5">
+      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-red-700">
+        <AlertTriangle size={15} strokeWidth={2} /> {t("emergency.title")}
       </p>
-      <div className="space-y-2">
-        <Button
-          variant="danger"
-          href={`tel:${emergencyNumber}`}
-          className="w-full"
-        >
-          <Phone size={16} /> {t("emergency.call")} · {emergencyNumber}
+      <div className="mt-5 space-y-2.5">
+        <Button variant="danger" href={`tel:${emergencyNumber}`} className="w-full">
+          <Phone size={16} strokeWidth={1.8} /> {t("emergency.call")} · {emergencyNumber}
         </Button>
         <Button variant="secondary" onClick={shareLocation} className="w-full">
-          <MapPin size={16} /> {t("emergency.shareLocation")}
+          <MapPin size={16} strokeWidth={1.8} /> {t("emergency.shareLocation")}
         </Button>
         {located && (
-          <p className="text-xs text-red-700 text-center">{located}</p>
+          <p className="text-center text-[12.5px] text-red-700">{located}</p>
         )}
         <Button
           variant="ghost"
           href={`/patient/doctors?specialty=${encodeURIComponent(specialty ?? "")}`}
           className="w-full"
         >
-          <Stethoscope size={16} /> {t("emergency.seeDoctor")}
+          <Stethoscope size={16} strokeWidth={1.8} /> {t("emergency.seeDoctor")}
         </Button>
       </div>
     </div>
   );
 }
 
-function CaseCTA({ aiCase, emergencyNumber }: { aiCase: AICase; emergencyNumber: string }) {
+function CaseCTA({
+  aiCase,
+  emergencyNumber,
+}: {
+  aiCase: AICase;
+  emergencyNumber: string;
+}) {
   if (aiCase.bucket === "D")
     return (
       <EmergencyCard
@@ -151,13 +156,15 @@ function CaseCTA({ aiCase, emergencyNumber }: { aiCase: AICase; emergencyNumber:
     );
   if (aiCase.bucket === "C")
     return (
-      <div className="my-2 max-w-md">
+      <div className="my-6 max-w-[520px]">
         <Button
+          variant="accent"
           href={`/patient/doctors?specialty=${encodeURIComponent(
             aiCase.specialtyRequired ?? ""
           )}&caseId=${aiCase.id}`}
         >
-          <Stethoscope size={16} /> See a {aiCase.specialtyRequired ?? "doctor"}
+          <Stethoscope size={16} strokeWidth={1.8} /> See a{" "}
+          {aiCase.specialtyRequired ?? "doctor"}
         </Button>
       </div>
     );
@@ -207,11 +214,14 @@ function DioChat() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: history,
+          // Shape must match the route's schema — unknown keys are stripped
+          // silently, so the onboarding answers are mapped, not passed raw.
           profile: {
             fullName: state.currentUser?.fullName,
-            city: state.currentUser?.city,
+            city: state.patientProfile?.city ?? state.currentUser?.city,
             country: country.name,
             emergencyNumber: country.emergencyNumber,
+            ...buildDioHistory(state.patientProfile),
           },
         }),
       });
@@ -244,93 +254,97 @@ function DioChat() {
   // First-use medical disclaimer gate.
   if (!state.dioDisclaimerAcceptedAt)
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] max-w-md mx-auto text-center">
-        <span className="w-14 h-14 rounded-full bg-surface-light flex items-center justify-center mb-4">
-          <MessageCircleHeart className="text-brand-teal" size={26} />
-        </span>
-        <h1 className="text-lg font-bold text-brand-navy mb-2">
-          Before we start
+      <div className="mx-auto flex min-h-[60vh] max-w-[480px] flex-col justify-center">
+        <p className={EYEBROW}>Before we start</p>
+        <h1
+          className="mt-3 font-extrabold leading-[1.08] tracking-tightest text-ink"
+          style={{ fontSize: "clamp(1.5rem, 3.4vw, 2rem)" }}
+        >
+          Dio is a guide, not a diagnosis.
         </h1>
-        <p className="text-sm text-text-secondary leading-relaxed mb-2">
+        <p className="mt-5 text-[14.5px] leading-[1.75] text-ink-soft">
           {t("dio.disclaimer")}
         </p>
-        <p className="text-xs text-text-muted mb-6">
+        <p className="mt-4 text-[13px] text-ink-mute">
           Your local emergency number is{" "}
-          <span className="font-semibold">{country.emergencyNumber}</span>.
+          <span className="font-semibold text-ink">{country.emergencyNumber}</span>.
         </p>
-        <Button onClick={state.acceptDioDisclaimer} className="w-full">
-          I understand — continue to Dio
-        </Button>
+        <div className="mt-9 border-t border-hair pt-7">
+          <Button variant="accent" onClick={state.acceptDioDisclaimer} className="w-full">
+            I understand — continue
+          </Button>
+        </div>
       </div>
     );
 
   return (
-    <div className="flex flex-col h-[calc(100vh-160px)] md:h-[calc(100vh-140px)]">
-      <div className="flex items-center gap-3 pb-3 border-b border-surface-border">
-        <span className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0D9488] to-[#06B6D4] flex items-center justify-center">
-          <MessageCircleHeart className="text-white" size={20} />
-        </span>
-        <div>
-          <h1 className="font-bold text-brand-navy leading-tight">
-            {t("dio.title")}
-          </h1>
-          <p className="text-xs text-text-muted">{t("dio.subtitle")}</p>
-        </div>
-      </div>
+    <div className="mx-auto flex h-[calc(100vh-210px)] max-w-[620px] flex-col lg:h-[calc(100vh-180px)]">
+      <header className="border-b border-hair pb-4">
+        <p className={EYEBROW}>{t("dio.subtitle")}</p>
+        <h1 className="mt-1.5 text-[19px] font-bold tracking-tightest text-ink">
+          {t("dio.title")}
+        </h1>
+      </header>
 
-      <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">
-        <p className="text-[11px] text-amber-800 leading-snug">
-          {t("dio.disclaimer")}
-        </p>
-      </div>
-
-      <div className="flex-1 overflow-y-auto py-4 space-y-3">
+      <div className="flex-1 overflow-y-auto py-8">
         {messages.length === 0 && (
-          <div className="bg-surface-light rounded-2xl rounded-tl-md p-4 max-w-md">
-            <p className="text-sm text-text-primary leading-relaxed">
-              Hi {state.currentUser?.fullName.split(" ")[0]} — I&apos;m Dio.{" "}
-              {t("dio.empty")}
-            </p>
-          </div>
+          <p className="max-w-[48ch] border-l-2 border-green-dark pl-5 text-[16px] leading-[1.85] text-ink-soft">
+            Hi {state.currentUser?.fullName.split(" ")[0]} — I&apos;m Dio.{" "}
+            {t("dio.empty")}
+          </p>
         )}
-        {messages.map((m, i) => (
-          <div key={m.id}>
-            <div
-              className={`p-4 max-w-md text-sm leading-relaxed whitespace-pre-wrap ${
-                m.role === "assistant"
-                  ? "bg-surface-light rounded-2xl rounded-tl-md text-text-primary"
-                  : "bg-brand-teal text-white rounded-2xl rounded-tr-md ml-auto"
-              }`}
-            >
-              {m.content}
-            </div>
-            {m.role === "assistant" &&
-              i === messages.length - 1 &&
-              aiCase?.bucket &&
-              !thinking && (
-                <CaseCTA aiCase={aiCase} emergencyNumber={country.emergencyNumber} />
+
+        <div className="space-y-8">
+          {messages.map((m, i) => (
+            <div key={m.id}>
+              {m.role === "assistant" ? (
+                <p className="max-w-[52ch] whitespace-pre-wrap border-l-2 border-green-dark pl-5 text-[16px] leading-[1.85] text-ink-soft">
+                  {m.content}
+                </p>
+              ) : (
+                <p className="ml-auto max-w-[44ch] whitespace-pre-wrap bg-canvas px-5 py-3.5 text-[15px] leading-[1.7] text-ink">
+                  {m.content}
+                </p>
               )}
-          </div>
-        ))}
-        {thinking && (
-          <div className="bg-surface-light rounded-2xl rounded-tl-md p-4 w-fit">
-            <DioDots />
-          </div>
-        )}
+              {m.role === "assistant" &&
+                i === messages.length - 1 &&
+                aiCase?.bucket &&
+                !thinking && (
+                  <CaseCTA aiCase={aiCase} emergencyNumber={country.emergencyNumber} />
+                )}
+            </div>
+          ))}
+          {thinking && (
+            <div className="border-l-2 border-green-dark pl-5">
+              <DioDots />
+            </div>
+          )}
+        </div>
         <div ref={bottomRef} />
       </div>
 
-      <div className="flex gap-2 pt-2 pb-1">
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && send()}
-          placeholder={t("dio.placeholder")}
-          className="flex-1 border border-surface-border focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/15 rounded-xl px-4 py-3 text-[16px] outline-none bg-white"
-        />
-        <Button onClick={send} disabled={!input.trim() || thinking} className="!px-4">
-          <Send size={18} />
-        </Button>
+      <div className="border-t border-hair pt-4">
+        <div className="flex gap-2">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && send()}
+            placeholder={t("dio.placeholder")}
+            aria-label={t("dio.placeholder")}
+            className="flex-1 border border-hair bg-white px-4 py-3 text-[16px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-mute/70 focus:border-blue"
+          />
+          <Button
+            onClick={send}
+            disabled={!input.trim() || thinking}
+            ariaLabel="Send"
+            className="!px-4"
+          >
+            <ArrowUp size={18} strokeWidth={2} />
+          </Button>
+        </div>
+        <p className="mt-2.5 text-[11px] leading-[1.6] text-ink-mute">
+          {t("dio.disclaimer")}
+        </p>
       </div>
     </div>
   );

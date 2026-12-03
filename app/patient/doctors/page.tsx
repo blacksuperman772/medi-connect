@@ -4,8 +4,8 @@ import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Search, Sparkles, Star } from "lucide-react";
-import Shell from "@/components/Shell";
-import { Card, EmptyState, VerifiedBadge } from "@/components/ui";
+import Shell, { PageHead } from "@/components/Shell";
+import { EYEBROW, EmptyState, VerifiedBadge } from "@/components/ui";
 import { DOCTORS, SPECIALTIES } from "@/lib/demo-data";
 import { naira } from "@/lib/types";
 
@@ -37,32 +37,38 @@ function DoctorsList() {
   return (
     <>
       {dioSpecialty && (
-        <div className="flex items-center gap-2 bg-surface-light border border-brand-teal/30 rounded-xl p-3 mb-4">
-          <Sparkles className="text-brand-teal shrink-0" size={18} />
-          <p className="text-sm text-brand-teal2 font-medium">
-            Dio matched you with {dioSpecialty} specialists based on your
-            symptoms
-          </p>
+        <div className="mb-8 flex items-start gap-3 border-l-2 border-green-dark pl-4">
+          <Sparkles className="mt-0.5 shrink-0 text-green-dark" size={16} strokeWidth={1.5} />
+          <div>
+            <p className={EYEBROW}>Matched by Dio</p>
+            <p className="mt-1.5 text-[13.5px] leading-[1.6] text-ink-soft">
+              These are {dioSpecialty} specialists, picked from what you
+              described.
+            </p>
+          </div>
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-2 mb-5">
+      <div className="mb-8 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"
-            size={18}
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute"
+            size={16}
+            strokeWidth={1.6}
           />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search doctors or specialties…"
-            className="w-full border border-surface-border focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/15 rounded-xl pl-10 pr-4 py-3 text-[16px] outline-none bg-white"
+            aria-label="Search doctors"
+            className="w-full border border-hair bg-white py-3 pl-11 pr-4 text-[16px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-mute/70 focus:border-blue"
           />
         </div>
         <select
           value={specialty}
           onChange={(e) => setSpecialty(e.target.value)}
-          className="border border-surface-border focus:border-brand-teal rounded-xl px-4 py-3 text-[16px] outline-none bg-white text-text-primary"
+          aria-label="Filter by specialty"
+          className="appearance-none border border-hair bg-white px-4 py-3 text-[16px] text-ink outline-none transition-colors duration-200 focus:border-blue"
         >
           <option value="">All specialties</option>
           {SPECIALTIES.map((s) => (
@@ -79,39 +85,33 @@ function DoctorsList() {
           message="Try a different search or clear the specialty filter."
         />
       ) : (
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid gap-px bg-hair sm:grid-cols-2">
           {filtered.map((d) => (
             <Link
               key={d.id}
               href={`/patient/doctors/${d.id}${caseId ? `?caseId=${caseId}` : ""}`}
+              className="group bg-white p-6 transition-colors duration-300 hover:bg-canvas"
             >
-              <Card hover className="p-4 h-full">
-                <div className="flex items-start gap-3">
-                  <span className="w-12 h-12 rounded-full bg-gradient-to-br from-[#1D4ED8] to-[#4F46E5] text-white font-bold flex items-center justify-center text-lg shrink-0">
-                    {d.name.replace("Dr. ", "").charAt(0)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-bold text-brand-navy text-sm">{d.name}</p>
-                      <VerifiedBadge />
-                    </div>
-                    <p className="text-xs text-brand-teal font-semibold">
-                      {d.specialty}
-                    </p>
-                    <p className="text-xs text-text-muted mt-0.5">
-                      {d.hospital} · {d.yearsExperience} yrs
-                    </p>
-                    <div className="flex items-center justify-between mt-2">
-                      <span className="flex items-center gap-1 text-xs text-amber-600 font-semibold">
-                        <Star size={13} fill="currentColor" /> {d.rating}
-                      </span>
-                      <span className="text-sm font-bold text-brand-navy">
-                        {naira(d.fee)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </Card>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="text-[15px] font-bold tracking-tightest text-ink">
+                  {d.name}
+                </p>
+                <VerifiedBadge />
+              </div>
+              <p className="mt-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-blue">
+                {d.specialty}
+              </p>
+              <p className="mt-2 text-[13px] text-ink-soft">
+                {d.hospital} · {d.yearsExperience} yrs
+              </p>
+              <div className="mt-5 flex items-center justify-between border-t border-hair pt-4">
+                <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-soft">
+                  <Star size={12} fill="currentColor" className="text-amber-500" /> {d.rating}
+                </span>
+                <span className="text-[15px] font-bold tracking-tightest text-ink">
+                  {naira(d.fee)}
+                </span>
+              </div>
             </Link>
           ))}
         </div>
@@ -122,7 +122,12 @@ function DoctorsList() {
 
 export default function DoctorsPage() {
   return (
-    <Shell role="patient" title="Find a doctor">
+    <Shell role="patient">
+      <PageHead
+        eyebrow="Consultations"
+        title="Find a doctor."
+        lead="Every doctor here is verified against the national medical register. You see the fee before you book."
+      />
       <Suspense>
         <DoctorsList />
       </Suspense>

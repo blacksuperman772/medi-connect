@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { format } from "date-fns";
-import { Package } from "lucide-react";
-import Shell from "@/components/Shell";
-import { Badge, Button, Card, EmptyState } from "@/components/ui";
+import Shell, { PageHead } from "@/components/Shell";
+import { Badge, Button, EmptyState } from "@/components/ui";
 import { pharmacyById } from "@/lib/demo-data";
 import { useApp } from "@/lib/store";
 import { naira, OrderStatus } from "@/lib/types";
@@ -21,7 +20,12 @@ export default function OrdersPage() {
   const orders = useApp((s) => s.orders);
 
   return (
-    <Shell role="patient" title="My orders">
+    <Shell role="patient">
+      <PageHead
+        eyebrow="Deliveries"
+        title="Your orders."
+        lead="Tracked from the pharmacy counter to your door."
+      />
       {orders.length === 0 ? (
         <EmptyState
           title="No orders yet"
@@ -29,25 +33,24 @@ export default function OrdersPage() {
           action={<Button href="/patient/pharmacies">Browse pharmacies</Button>}
         />
       ) : (
-        <div className="space-y-3">
+        <div className="border-t border-hair">
           {orders.map((o) => (
-            <Link key={o.id} href={`/patient/orders/${o.id}`} className="block">
-              <Card hover className="p-4 flex items-center gap-3">
-                <span className="w-11 h-11 rounded-xl bg-surface-light flex items-center justify-center shrink-0">
-                  <Package className="text-brand-teal" size={20} />
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-brand-navy text-sm truncate">
-                    {pharmacyById(o.pharmacyId)?.name} ·{" "}
-                    {o.items.reduce((s, i) => s + i.quantity, 0)} item(s)
-                  </p>
-                  <p className="text-xs text-text-muted">
-                    {format(new Date(o.createdAt), "d MMM yyyy, h:mm a")} ·{" "}
-                    {naira(o.total)}
-                  </p>
-                </div>
-                <Badge tone={STATUS_TONE[o.status]}>{o.status}</Badge>
-              </Card>
+            <Link
+              key={o.id}
+              href={`/patient/orders/${o.id}`}
+              className="flex flex-wrap items-center gap-4 border-b border-hair py-5 transition-colors duration-300 hover:bg-canvas"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14.5px] font-semibold text-ink">
+                  {pharmacyById(o.pharmacyId)?.name} ·{" "}
+                  {o.items.reduce((s, i) => s + i.quantity, 0)} item(s)
+                </p>
+                <p className="mt-1 text-[12.5px] text-ink-mute">
+                  {format(new Date(o.createdAt), "d MMM yyyy, h:mm a")} ·{" "}
+                  {naira(o.total)}
+                </p>
+              </div>
+              <Badge tone={STATUS_TONE[o.status]}>{o.status}</Badge>
             </Link>
           ))}
         </div>

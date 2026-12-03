@@ -52,48 +52,45 @@ export default function PharmacyDetailPage() {
 
   return (
     <Shell role="patient">
-      <Card className="overflow-hidden mb-4">
-        <div className="bg-gradient-to-br from-[#7C3AED] to-[#8B5CF6] p-5 text-white">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-lg font-bold">{pharmacy.name}</h1>
-            <span className="[&>span]:!text-white/90">
-              <VerifiedBadge />
-            </span>
-          </div>
-          <p className="flex items-center gap-1.5 text-sm text-white/85 mt-1">
-            <MapPin size={14} /> {pharmacy.address}, {pharmacy.city}
-          </p>
-        </div>
-        <div className="p-4 flex gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => alert(`Call ${pharmacy.phone} (demo)`)}
-            className="flex-1 !min-h-[40px] text-sm"
+      <header className="mb-10 border-b border-hair pb-7">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1
+            className="font-extrabold leading-[1.05] tracking-tightest text-ink"
+            style={{ fontSize: "clamp(1.6rem, 3.4vw, 2.3rem)" }}
           >
-            <Phone size={15} /> {pharmacy.phone}
-          </Button>
+            {pharmacy.name}
+          </h1>
+          <VerifiedBadge />
         </div>
-      </Card>
+        <p className="mt-3 flex items-center gap-2 text-[13.5px] text-ink-soft">
+          <MapPin size={14} strokeWidth={1.6} className="shrink-0 text-ink-mute" />
+          {pharmacy.address}, {pharmacy.city}
+        </p>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => alert(`Call ${pharmacy.phone} (demo)`)}
+          className="mt-5"
+        >
+          <Phone size={14} strokeWidth={1.8} /> {pharmacy.phone}
+        </Button>
+      </header>
 
       {rxBlocked && (
-        <Card className="p-4 mb-4 border-violet-300 bg-violet-50">
-          <p className="text-sm font-semibold text-violet-800 mb-1">
+        <Card className="mb-8 border-l-2 border-l-blue p-5">
+          <p className="text-[14px] font-bold tracking-tightest text-ink">
             This medication needs a doctor&apos;s prescription
           </p>
-          <p className="text-sm text-violet-800/90 mb-3">
+          <p className="mb-5 mt-2 max-w-[56ch] text-[13.5px] leading-[1.7] text-ink-soft">
             For your safety, prescription-only medicines can&apos;t be bought
             without a valid prescription. Speak to a doctor and they can
             prescribe it for you.
           </p>
           <div className="flex gap-2">
-            <Button href="/patient/doctors" className="!min-h-[38px] text-sm">
+            <Button size="sm" href="/patient/doctors">
               See a doctor
             </Button>
-            <Button
-              variant="ghost"
-              onClick={() => setRxBlocked(false)}
-              className="!min-h-[38px] text-sm"
-            >
+            <Button size="sm" variant="ghost" onClick={() => setRxBlocked(false)}>
               Dismiss
             </Button>
           </div>
@@ -101,43 +98,41 @@ export default function PharmacyDetailPage() {
       )}
 
       {conflict && (
-        <Card className="p-4 mb-4 border-amber-300 bg-amber-50">
-          <p className="text-sm text-amber-800 mb-3">
+        <Card className="mb-8 border-l-2 border-l-amber-600 p-5">
+          <p className="mb-5 max-w-[56ch] text-[13.5px] leading-[1.7] text-ink-soft">
             Your cart has items from another pharmacy. Each order comes from one
             pharmacy — start a new cart here?
           </p>
           <div className="flex gap-2">
             <Button
+              size="sm"
               onClick={() => {
                 clearCart();
                 addToCart(conflict, pharmacy.id);
                 setConflict(null);
               }}
-              className="!min-h-[38px] text-sm"
             >
               Start new cart
             </Button>
-            <Button
-              variant="ghost"
-              onClick={() => setConflict(null)}
-              className="!min-h-[38px] text-sm"
-            >
+            <Button size="sm" variant="ghost" onClick={() => setConflict(null)}>
               Keep current cart
             </Button>
           </div>
         </Card>
       )}
 
-      <div className="relative mb-4">
+      <div className="relative mb-8">
         <Search
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"
-          size={18}
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute"
+          size={16}
+          strokeWidth={1.6}
         />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search medications…"
-          className="w-full border border-surface-border focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/15 rounded-xl pl-10 pr-4 py-3 text-[16px] outline-none bg-white"
+          aria-label="Search medications"
+          className="w-full border border-hair bg-white py-3 pl-11 pr-4 text-[16px] text-ink outline-none transition-colors duration-200 placeholder:text-ink-mute/70 focus:border-blue"
         />
       </div>
 
@@ -147,41 +142,43 @@ export default function PharmacyDetailPage() {
           message="Try a different search term."
         />
       ) : (
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid gap-px bg-hair sm:grid-cols-2">
           {meds.map((m) => (
-            <Card key={m.id} className="p-4 flex flex-col">
-              <div className="flex items-start justify-between gap-2">
+            <div key={m.id} className="flex flex-col bg-white p-6">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-bold text-brand-navy text-sm">
+                  <p className="text-[14.5px] font-bold tracking-tightest text-ink">
                     {m.name} {m.strength}
                   </p>
-                  <p className="text-xs text-text-muted">
+                  <p className="mt-1 text-[12.5px] text-ink-mute">
                     {m.genericName} · {m.dosageForm}
                   </p>
                 </div>
-                <Badge tone={m.requiresPrescription ? "purple" : "green"}>
+                <Badge tone={m.requiresPrescription ? "blue" : "green"}>
                   {m.requiresPrescription ? "Rx" : "OTC"}
                 </Badge>
               </div>
-              <p className="text-xs text-text-secondary mt-2 leading-relaxed flex-1">
+              <p className="mt-3 flex-1 text-[13px] leading-[1.7] text-ink-soft">
                 {m.description}
               </p>
-              <div className="flex items-center justify-between mt-3">
-                <span className="font-bold text-brand-navy">{naira(m.price)}</span>
+              <div className="mt-5 flex items-center justify-between border-t border-hair pt-4">
+                <span className="text-[15px] font-bold tracking-tightest text-ink">
+                  {naira(m.price)}
+                </span>
                 {m.inStock ? (
-                  <Button onClick={() => add(m.id)} className="!min-h-[38px] !px-4 text-sm">
-                    <Plus size={15} /> Add
+                  <Button size="sm" onClick={() => add(m.id)}>
+                    <Plus size={14} strokeWidth={1.8} /> Add
                   </Button>
                 ) : (
                   <Badge tone="gray">Out of stock</Badge>
                 )}
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}
 
-      <div className="mt-6 text-center">
+      <div className="mt-10 border-t border-hair pt-7">
         <Button variant="secondary" onClick={() => router.push("/patient/cart")}>
           View cart
         </Button>

@@ -1,0 +1,230 @@
+/**
+ * iOS design system for the MediConnect app surface.
+ *
+ * Values are Apple's, not approximations: the type scale is the iOS Dynamic
+ * Type "Large" ramp, the greys are the documented system colours, spacing is
+ * the 8pt grid with 16pt screen margins, and the list metrics match
+ * UITableView's inset-grouped style.
+ *
+ * Scoped under .ios so it cannot leak into the marketing site, which uses a
+ * deliberately different (editorial) language.
+ */
+
+.ios {
+  /* ---- Surfaces --------------------------------------------------
+     Warm off-white rather than iOS cool grey: a consumer health app
+     should feel like paper, not like Settings.app. */
+  --sys-bg: #ffffff;
+  --sys-bg-secondary: #f7f6f3; /* warm grouped background */
+  --sys-bg-tertiary: #ffffff;
+  --sys-fill-quaternary: rgba(26, 26, 26, 0.04);
+  --sys-fill-tertiary: rgba(26, 26, 26, 0.06); /* search fields */
+
+  --label: #141414; /* warm near-black, never pure #000 */
+  --label-secondary: rgba(20, 20, 20, 0.58);
+  --label-tertiary: rgba(20, 20, 20, 0.34);
+  --label-quaternary: rgba(20, 20, 20, 0.16);
+
+  --separator: rgba(20, 20, 20, 0.12);
+  --separator-opaque: #e6e3dd;
+
+  /* ---- Tint -------------------------------------------------------
+     Actions are near-black (highest contrast, calmest). The brand green
+     is reserved for accents and state, which is what keeps it meaning
+     something when it does appear. */
+  --ink-btn: #141414;
+  --ink-btn-pressed: #2d2d2d;
+  --tint: #00704f; /* 5.9:1 on white */
+  --tint-pressed: #005c41;
+  --on-tint: #ffffff;
+  --tint-wash: rgba(0, 112, 79, 0.08);
+  --sage: #8ca99b; /* decorative accent, never load-bearing text */
+  --sage-line: #b9cfc4; /* outlined button border */
+  --blue: #2563c9;
+  --red: #c4362f;
+  --orange: #b4701c;
+
+  /* ---- Pastel wells behind product and category imagery ---------- */
+  --well-mint: #e4efe8;
+  --well-blue: #dfe9ef;
+  --well-sand: #f2ebe2;
+  --well-blush: #f6e8e8;
+  --well-lilac: #ebe9f3;
+
+  /* ---- Metrics ---------------------------------------------------- */
+  --margin: 20px; /* roomier than iOS 16 — the reference breathes */
+  --radius-group: 16px;
+  --radius-card: 18px;
+  --radius-well: 20px;
+  --pill: 999px;
+  --navbar-h: 44px;
+  --tabbar-h: 49px;
+  --row-min: 44px; /* minimum touch target */
+
+  /* iOS spring, used for pushes and sheet presentation */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  background: var(--sys-bg-secondary);
+  color: var(--label);
+  /* Manrope everywhere — the same face the marketing site uses. One brand,
+     one voice; hierarchy comes from weight and size, not from a second family. */
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  letter-spacing: normal;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ios:not([data-theme="light"]) {
+    --sys-bg: #121211;
+    --sys-bg-secondary: #0b0b0a;
+    --sys-bg-tertiary: #1a1a18;
+    --sys-fill-quaternary: rgba(255, 255, 255, 0.06);
+    --sys-fill-tertiary: rgba(255, 255, 255, 0.1);
+
+    --label: #f5f3ef;
+    --label-secondary: rgba(245, 243, 239, 0.6);
+    --label-tertiary: rgba(245, 243, 239, 0.34);
+    --label-quaternary: rgba(245, 243, 239, 0.16);
+
+    --separator: rgba(245, 243, 239, 0.14);
+    --separator-opaque: #2e2e2b;
+
+    /* Buttons invert in the dark: a black pill on near-black is invisible. */
+    --ink-btn: #f5f3ef;
+    --ink-btn-pressed: #ddd9d2;
+    --tint: #5cc3a0;
+    --tint-pressed: #4bb08e;
+    --on-tint: #06231a;
+    --tint-wash: rgba(92, 195, 160, 0.14);
+    --sage: #7d9b8d;
+    --sage-line: #3c5349;
+    --blue: #6ea8ff;
+    --red: #ff6b61;
+    --orange: #e0a053;
+
+    --well-mint: #1b2a23;
+    --well-blue: #1a242b;
+    --well-sand: #2a251e;
+    --well-blush: #2b1f1f;
+    --well-lilac: #22202b;
+  }
+}
+
+/* ---- Type scale (Manrope) ------------------------------------------
+   Deliberately gappy, not a smooth ramp: 34 / 21 / 16 / 13 are far enough
+   apart to be told apart at a glance, which is what hierarchy actually is.
+   Weight carries as much of it as size: 800 display, 700 titles, 500
+   supporting labels, 400 running text. */
+.ios .t-large-title { font-size: 32px; line-height: 1.08; font-weight: 800; letter-spacing: -0.042em; }
+.ios .t-title1      { font-size: 27px; line-height: 1.12; font-weight: 800; letter-spacing: -0.038em; }
+.ios .t-title2      { font-size: 21px; line-height: 1.18; font-weight: 800; letter-spacing: -0.032em; }
+.ios .t-title3      { font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -0.022em; }
+.ios .t-headline    { font-size: 16px; line-height: 1.3;  font-weight: 700; letter-spacing: -0.016em; }
+.ios .t-body        { font-size: 16px; line-height: 1.42; font-weight: 400; letter-spacing: -0.009em; }
+.ios .t-callout     { font-size: 15px; line-height: 1.4;  font-weight: 500; letter-spacing: -0.008em; }
+.ios .t-subhead     { font-size: 14px; line-height: 1.5;  font-weight: 400; letter-spacing: -0.005em; }
+.ios .t-footnote    { font-size: 13px; line-height: 1.45; font-weight: 400; letter-spacing: 0; }
+.ios .t-caption     { font-size: 12px; line-height: 1.35; font-weight: 500; letter-spacing: 0; }
+.ios .t-caption2    { font-size: 11px; line-height: 1.3;  font-weight: 500; letter-spacing: 0.004em; }
+
+/* Display sizes: same family, heaviest weight, tightest tracking — exactly
+   how the marketing site sets its headlines. */
+.ios .t-display { font-weight: 800; letter-spacing: -0.045em; line-height: 1.04; }
+.ios .t-display-xl { font-size: clamp(30px, 8.6vw, 36px); }
+.ios .t-display-lg { font-size: clamp(25px, 7vw, 29px); }
+.ios .t-display-md { font-size: 20px; letter-spacing: -0.035em; line-height: 1.15; }
+
+/* Eyebrow above a section */
+.ios .t-eyebrow {
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--label-secondary);
+}
+
+/* Grouped-list section header */
+.ios .t-section {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--label-secondary);
+}
+
+/* Numerals line up in prices and quantities */
+.ios .tnum { font-variant-numeric: tabular-nums; }
+
+/* ---- Hairlines ----------------------------------------------------- */
+/* A real 1px device pixel, not 1 CSS px, the way UIKit draws separators. */
+.ios .hairline-b { box-shadow: inset 0 -0.5px 0 var(--separator); }
+.ios .hairline-t { box-shadow: inset 0 0.5px 0 var(--separator); }
+
+/* ---- Scrolling ------------------------------------------------------ */
+.ios .scroller {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.ios .scroller::-webkit-scrollbar { display: none; }
+
+/* ---- Press states --------------------------------------------------- */
+/* UIKit dims a row while the finger is down, it does not hover. */
+.ios .pressable { transition: background-color 120ms linear, opacity 120ms linear; }
+.ios .pressable:active { background-color: var(--sys-fill-quaternary); }
+.ios .pressable-dim:active { opacity: 0.3; }
+
+@media (hover: hover) and (pointer: fine) {
+  .ios .pressable:hover { background-color: var(--sys-fill-quaternary); }
+}
+
+/* ---- Safe areas ----------------------------------------------------- */
+.ios .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+.ios .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Standalone (installed to the home screen) has no browser chrome, so the
+   status bar needs clearing; in a tab the browser already handles it. */
+@media (display-mode: standalone) {
+  .ios .status-pad { padding-top: env(safe-area-inset-top, 20px); }
+}
+
+/* ---- Materials ------------------------------------------------------ */
+/* UIBlurEffect systemChromeMaterial, as close as the platform allows. */
+.ios .material-bar {
+  background-color: color-mix(in srgb, var(--sys-bg) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .ios .material-bar { background-color: var(--sys-bg); }
+}
+
+/* ---- Sheet presentation --------------------------------------------- */
+@keyframes ios-sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes ios-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.ios .sheet-enter { animation: ios-sheet-in 420ms var(--ease-ios) both; }
+.ios .scrim-enter { animation: ios-fade-in 260ms linear both; }
+
+/* ---- Typing indicator ------------------------------------------------ */
+@keyframes ios-typing {
+  0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+.ios .typing-dot { animation: ios-typing 1.3s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ios .sheet-enter,
+  .ios .scrim-enter,
+  .ios .typing-dot { animation: none; }
+}

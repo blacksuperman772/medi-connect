@@ -3,15 +3,39 @@ import LanguageProvider from "./context/LanguageContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MediConnect — Your Health, Connected & Cared For",
+  title: "MediConnect — Healthcare, Connected.",
   description:
-    "AI-powered telehealth for Africa. Talk to Dio, consult verified doctors, chat with nurses, and get medications delivered.",
+    "Instant care, from anywhere. Talk to Dio, consult verified doctors, and get genuine medicine delivered.",
+  manifest: "/manifest.webmanifest",
+  applicationName: "MediConnect",
+  appleWebApp: {
+    capable: true,
+    title: "MediConnect",
+    // Lets the app paint under the status bar, which is what makes an
+    // installed PWA read as a real iOS app rather than a web page.
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0D9488",
+  // Required for env(safe-area-inset-*) to report real values on iPhone.
+  viewportFit: "cover",
+  // Zoom stays enabled on purpose: disabling it fails WCAG 1.4.4, and the
+  // 16px inputs already stop Safari auto-zooming on focus.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 };
 
 export default function RootLayout({
@@ -29,11 +53,11 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@300..700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased min-h-screen bg-brand-warm text-text-primary">
+      <body className="antialiased min-h-screen bg-white text-ink">
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
